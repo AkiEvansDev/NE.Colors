@@ -1,0 +1,35 @@
+# Runs in the public mirror. Tests live in the private repository and are not mirrored, so this only proves
+# that what users get compiles and is formatted.
+name: Build
+
+on:
+  # Branches only: a sync pushes the tag too, and an unfiltered push would build the same commit twice.
+  push:
+    branches:
+      - '**'
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Verify formatting
+        run: dotnet format --verify-no-changes

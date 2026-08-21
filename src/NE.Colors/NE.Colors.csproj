@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- netstandard2.1 so the palette is reachable from anything: the UI framework, a console app, a tool. -->
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AnalysisMode>AllEnabledByDefault</AnalysisMode>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>1591</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>NE.Colors</PackageId>
+    <Version>1.0.2</Version>
+    <Authors>Aki Evans</Authors>
+    <Description>A named color palette with tint, shade and opacity adjustments, resolving to RGBA. No dependencies, netstandard2.1.</Description>
+    <PackageTags>color;palette;theme;rgba;hex;tint;shade</PackageTags>
+    <!-- The public mirror, not the private repository the sources actually live in. -->
+    <PackageProjectUrl>https://github.com/AkiEvansDev/NE.Colors</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/AkiEvansDev/NE.Colors</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <!-- No commit hash in the package or the assembly: the SDK would take it from this private
+         repository, and a hash the public mirror has never seen makes both the nuspec's repository commit
+         and the assembly's informational version dead references. -->
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+
+</Project>

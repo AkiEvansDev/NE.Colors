@@ -6,7 +6,8 @@ using System.Globalization;
 namespace NE.Colors;
 
 /// <summary>
-/// Represents a named palette color with optional tint, shade, and opacity adjustments.
+/// Represents a palette color — named, or an explicit RGB — with optional tint, shade, and opacity
+/// adjustments.
 /// </summary>
 public readonly record struct ColorVariant(ColorName Name, ColorAdjustment Adjustment = ColorAdjustment.None, int Factor = 0, byte Opacity = 255)
 {
@@ -63,6 +64,84 @@ public readonly record struct ColorVariant(ColorName Name, ColorAdjustment Adjus
     };
 
     /// <summary>
+    /// An explicit color, as <c>0xRRGGBB</c>, standing in place of <see cref="Name"/>.
+    /// </summary>
+    /// <remarks>
+    /// A palette name is what a variant normally carries, and it is what keeps a design coherent. This is for
+    /// the case the palette cannot answer: a colour a person picked, or one that arrived from outside. Set, it
+    /// wins over the name; everything else — adjustment, factor, opacity — applies to it identically, so a
+    /// picked colour tints and shades like every other.
+    /// </remarks>
+    public int? Rgb { get; init; }
+
+    /// <summary>
+    /// Creates a variant from an explicit color rather than a palette name.
+    /// </summary>
+    public static ColorVariant FromRgb(byte red, byte green, byte blue, ColorAdjustment adjustment = ColorAdjustment.None, int factor = 0, byte opacity = 255)
+        => new(default, adjustment, factor, opacity) { Rgb = (red << 16) | (green << 8) | blue };
+
+    /// <summary>
+    /// Creates a variant from an explicit color rather than a palette name.
+    /// </summary>
+    public static ColorVariant FromColor(Color color, ColorAdjustment adjustment = ColorAdjustment.None, int factor = 0)
+        => FromRgb(color.R, color.G, color.B, adjustment, factor, color.A);
+
+    /// <summary>
+    /// Reads a variant from <c>#RGB</c>, <c>#RRGGBB</c> or <c>#RRGGBBAA</c>, with or without the leading hash.
+    /// </summary>
+    public static bool TryParseHex(string? text, out ColorVariant variant)
+    {
+        variant = default;
+
+        if (string.IsNullOrWhiteSpace(text))
+            return false;
+
+        ReadOnlySpan<char> digits = text.AsSpan().Trim();
+
+        if (digits.Length > 0 && digits[0] == '#')
+            digits = digits[1..];
+
+        // Three digits is the shorthand every stylesheet accepts: each one stands for a doubled pair.
+        if (digits.Length == 3)
+        {
+            Span<char> expanded = stackalloc char[6];
+
+            for (var i = 0; i < 3; i++)
+            {
+                expanded[i * 2] = digits[i];
+                expanded[(i * 2) + 1] = digits[i];
+            }
+
+            return TryParseDigits(expanded, out variant);
+        }
+
+        return digits.Length is 6 or 8 && TryParseDigits(digits, out variant);
+    }
+
+    private static bool TryParseDigits(ReadOnlySpan<char> digits, out ColorVariant variant)
+    {
+        variant = default;
+
+        if (!TryParseByte(digits[..2], out var red)
+            || !TryParseByte(digits[2..4], out var green)
+            || !TryParseByte(digits[4..6], out var blue))
+        {
+            return false;
+        }
+
+        byte opacity = 255;
+
+        if (digits.Length == 8 && !TryParseByte(digits[6..8], out opacity))
+            return false;
+
+        variant = FromRgb(red, green, blue, opacity: opacity);
+        return true;
+    }
+
+    private static bool TryParseByte(ReadOnlySpan<char> digits, out byte value)
+        => byte.TryParse(digits, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out value);
+
+    /// <summary>
     /// Determines whether the resolved color is visually light.
     /// </summary>
     public bool IsLight()
@@ -76,7 +155,7 @@ public readonly record struct ColorVariant(ColorName Name, ColorAdjustment Adjus
     /// Returns a copy of this variant with a different opacity, keeping the name/adjustment/factor.
     /// </summary>
     public ColorVariant WithOpacity(byte opacity = 255)
-        => new(Name, Adjustment, Factor, opacity);
+        => this with { Opacity = opacity };
 
     /// <summary>
     /// Converts the resolved color to an eight-digit RGBA hex string.
@@ -106,7 +185,10 @@ public readonly record struct ColorVariant(ColorName Name, ColorAdjustment Adjus
     {
         Validate();
 
-        Color color = Colors[Name];
+        Color color = Rgb is int rgb
+            ? Color.FromArgb((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF)
+            : Colors[Name];
+
         var normalizedFactor = Factor / 10d;
 
         return Adjustment switch
@@ -140,7 +222,12 @@ public readonly record struct ColorVariant(ColorName Name, ColorAdjustment Adjus
     /// </summary>
     public void Validate()
     {
-        if (!Colors.ContainsKey(Name))
+        if (Rgb is int rgb && (rgb < 0 || rgb > 0xFFFFFF))
+        {
+            throw new ArgumentOutOfRangeException(nameof(Rgb), rgb, "An explicit color must be 0xRRGGBB.");
+        }
+
+        if (Rgb is null && !Colors.ContainsKey(Name))
         {
             throw new ArgumentOutOfRangeException(nameof(Name), Name, "Unknown palette color.");
         }

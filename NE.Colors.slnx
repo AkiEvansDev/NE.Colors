@@ -10,6 +10,7 @@
 
   <Folder Name="/solution/">
     <File Path=".editorconfig" />
+    <File Path="global.json" />
     <File Path=".gitattributes" />
     <File Path=".gitignore" />
     <File Path="LICENSE" />

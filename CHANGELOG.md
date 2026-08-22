@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.3
+
+- **A variant can carry an explicit colour** — `ColorVariant.Rgb`, plus `FromRgb`, `FromColor` and
+  `TryParseHex`. A palette name is still what a variant normally carries, and it is what keeps a design
+  coherent; this is for the colour the palette cannot answer — one a person picked, or one that arrived from
+  outside. Set, it wins over the name, and adjustment, factor and opacity apply to it identically, so a picked
+  colour tints and shades like every other.
+- **`WithOpacity` keeps everything else**, including an explicit colour, rather than rebuilding the variant
+  from its name.
+- Nothing changed for a named variant, and nothing was removed.
+
 ## 1.0.2
 
 Where this changelog starts: the first release cut after the packaging was settled.

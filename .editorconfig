@@ -215,6 +215,9 @@ dotnet_diagnostic.CA1308.severity = none
 dotnet_diagnostic.CA1305.severity = none
 dotnet_diagnostic.CA1303.severity = none
 dotnet_diagnostic.CA1031.severity = none
+# CA1062 predates nullable reference types and duplicates them badly: it asks a public method to null-check a
+# parameter the compiler already proved cannot be null, and misses the flow through a helper that handles it.
+dotnet_diagnostic.CA1062.severity = none
 
 [*.{csproj,props,targets,xml}]
 indent_style = space

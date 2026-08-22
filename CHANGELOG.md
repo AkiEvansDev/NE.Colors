@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- **The SGR parameters, without the wrapper** — `ToAnsiParameters(mode, isBackground)` on both a
+  `ColorVariant` and a `ConsoleColor`, returning `38;2;220;80;80` or `91` rather than a whole escape
+  sequence. A renderer composes one prefix out of a colour and everything else it is applying — bold, dim,
+  a background — and 1.1.0 could only hand it finished sequences, which cannot be joined. `ToAnsiForeground`
+  and `ToAnsiBackground` are now wrappers over it and emit exactly the same bytes as before.
+
 ## 1.1.0
 
 - **Colours render to a terminal** — a new `NE.Colors.Terminal` namespace: `ConsoleColorMode`

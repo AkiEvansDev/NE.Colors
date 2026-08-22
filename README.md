@@ -110,6 +110,10 @@ teal.ToAnsiForeground(ConsoleColorMode.Ansi256);      // ESC[38;5;23m
 teal.ToAnsiBackground(ConsoleColorMode.Ansi16);       // ESC[46m
 teal.ToAnsiForeground(ConsoleColorMode.NoColor);      // ""
 
+// The parameters alone, for a renderer joining a colour with bold into one prefix.
+teal.ToAnsiParameters();                              // "38;2;0;110;100"
+teal.ToAnsiParameters(ConsoleColorMode.Ansi16, isBackground: true);   // "46"
+
 Console.WriteLine(AnsiColor.Paint("ready", teal));    // painted and reset
 
 Console.ForegroundColor = teal.ToConsoleColor();      // ConsoleColor.DarkCyan, for a console without ANSI

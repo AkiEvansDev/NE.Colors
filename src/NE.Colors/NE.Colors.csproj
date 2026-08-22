@@ -14,7 +14,7 @@
 
   <PropertyGroup>
     <PackageId>NE.Colors</PackageId>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Authors>Aki Evans</Authors>
     <Description>A named color palette with tint, shade and opacity adjustments, resolving to RGBA or to ANSI escape sequences. No dependencies, netstandard2.1.</Description>
     <PackageTags>color;palette;theme;rgba;hex;tint;shade;ansi;console;terminal</PackageTags>

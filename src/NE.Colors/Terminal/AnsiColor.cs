@@ -22,31 +22,38 @@ public static class AnsiColor
     /// Wraps text in a foreground color and a reset, or returns it unchanged when color is off.
     /// </summary>
     public static string Paint(string text, ColorVariant foreground, ConsoleColorMode mode = ConsoleColorMode.TrueColor)
-        => Wrap(text, foreground.ToAnsiForeground(mode));
+        => Around(text, foreground.ToAnsiForeground(mode));
 
     /// <summary>
     /// Wraps text in a foreground and a background color and a reset, or returns it unchanged when color is off.
     /// </summary>
     public static string Paint(string text, ColorVariant foreground, ColorVariant background, ConsoleColorMode mode = ConsoleColorMode.TrueColor)
-        => Wrap(text, string.Concat(foreground.ToAnsiForeground(mode), background.ToAnsiBackground(mode)));
+        => Around(text, string.Concat(foreground.ToAnsiForeground(mode), background.ToAnsiBackground(mode)));
 
     // An empty prefix is the NoColor mode: there is nothing to reset, so the reset would be the only sequence left.
-    private static string Wrap(string text, string prefix)
+    private static string Around(string text, string prefix)
         => prefix.Length == 0 ? text : string.Concat(prefix, text, Reset);
 
     /// <summary>
     /// The escape sequence that selects this color as the foreground.
     /// </summary>
     public static string ToAnsiForeground(this ColorVariant variant, ConsoleColorMode mode = ConsoleColorMode.TrueColor)
-        => Sequence(variant, mode, isBackground: false);
+        => Sequence(variant.ToAnsiParameters(mode));
 
     /// <summary>
     /// The escape sequence that selects this color as the background.
     /// </summary>
     public static string ToAnsiBackground(this ColorVariant variant, ConsoleColorMode mode = ConsoleColorMode.TrueColor)
-        => Sequence(variant, mode, isBackground: true);
+        => Sequence(variant.ToAnsiParameters(mode, isBackground: true));
 
-    private static string Sequence(ColorVariant variant, ConsoleColorMode mode, bool isBackground)
+    private static string Sequence(string parameters)
+        => parameters.Length == 0 ? string.Empty : string.Concat("\u001b[", parameters, "m");
+
+    /// <summary>
+    /// The SGR parameters for this color, without the escape and the terminator — for a caller composing one
+    /// prefix out of a color and something else, such as bold.
+    /// </summary>
+    public static string ToAnsiParameters(this ColorVariant variant, ConsoleColorMode mode = ConsoleColorMode.TrueColor, bool isBackground = false)
     {
         // Resolved before the mode is read, so an invalid variant throws whether colour is on or off. Letting
         // NoColor skip it would hide a bad colour on exactly the machine that runs with NO_COLOR set.
@@ -54,42 +61,39 @@ public static class AnsiColor
 
         return mode switch
         {
-            ConsoleColorMode.TrueColor => TrueColorSequence(color, isBackground),
-            ConsoleColorMode.Ansi256 => IndexedSequence(Ansi256Palette.Nearest(color), isBackground),
-            ConsoleColorMode.Ansi16 => SlotSequence(Ansi16Palette.Nearest(color), isBackground),
+            ConsoleColorMode.TrueColor => TrueColorParameters(color, isBackground),
+            ConsoleColorMode.Ansi256 => IndexedParameters(Ansi256Palette.Nearest(color), isBackground),
+            ConsoleColorMode.Ansi16 => SlotParameters(Ansi16Palette.Nearest(color), isBackground),
             ConsoleColorMode.NoColor => string.Empty,
             _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unknown console color mode.")
         };
     }
 
-    private static string TrueColorSequence(Color color, bool isBackground)
+    private static string TrueColorParameters(Color color, bool isBackground)
     {
-        // The longest form is nineteen characters, ESC through the closing "m".
-        Span<char> buffer = stackalloc char[19];
-        var length = WriteIntroducer(buffer, isBackground, selector: '2');
+        // "48;2;255;255;255" is as long as it gets.
+        Span<char> buffer = stackalloc char[16];
+        var length = WriteSelector(buffer, isBackground, selector: '2');
 
         AppendNumber(buffer, ref length, color.R);
         buffer[length++] = ';';
         AppendNumber(buffer, ref length, color.G);
         buffer[length++] = ';';
         AppendNumber(buffer, ref length, color.B);
-        buffer[length++] = 'm';
 
         return buffer[..length].ToString();
     }
 
-    // ESC, "[", then 38 or 48, then the selector — 2 for the exact channels, 5 for a palette entry.
-    private static int WriteIntroducer(Span<char> buffer, bool isBackground, char selector)
+    // 38 or 48, then the selector — 2 for the exact channels, 5 for a palette entry.
+    private static int WriteSelector(Span<char> buffer, bool isBackground, char selector)
     {
-        buffer[0] = '\u001b';
-        buffer[1] = '[';
-        buffer[2] = isBackground ? '4' : '3';
-        buffer[3] = '8';
+        buffer[0] = isBackground ? '4' : '3';
+        buffer[1] = '8';
+        buffer[2] = ';';
+        buffer[3] = selector;
         buffer[4] = ';';
-        buffer[5] = selector;
-        buffer[6] = ';';
 
-        return 7;
+        return 5;
     }
 
     private static void AppendNumber(Span<char> buffer, ref int length, int value)
@@ -107,29 +111,24 @@ public static class AnsiColor
         buffer[length++] = (char)('0' + (value % 10));
     }
 
-    private static string IndexedSequence(byte index, bool isBackground)
+    private static string IndexedParameters(byte index, bool isBackground)
     {
-        // The longest form is twelve characters, ESC through the closing "m".
-        Span<char> buffer = stackalloc char[12];
-        var length = WriteIntroducer(buffer, isBackground, selector: '5');
+        // "48;5;255" is as long as it gets.
+        Span<char> buffer = stackalloc char[8];
+        var length = WriteSelector(buffer, isBackground, selector: '5');
 
         AppendNumber(buffer, ref length, index);
-        buffer[length++] = 'm';
 
         return buffer[..length].ToString();
     }
 
     // A background parameter is its foreground parameter plus ten: 30-37 become 40-47, 90-97 become 100-107.
-    private static string SlotSequence(ConsoleColor color, bool isBackground)
+    private static string SlotParameters(ConsoleColor color, bool isBackground)
     {
-        // The longest form is seven characters, ESC through the closing "m".
-        Span<char> buffer = stackalloc char[7];
-        buffer[0] = '\u001b';
-        buffer[1] = '[';
-        var length = 2;
+        Span<char> buffer = stackalloc char[3];
+        var length = 0;
 
         AppendNumber(buffer, ref length, Ansi16Palette.ToSgrCode(color) + (isBackground ? 10 : 0));
-        buffer[length++] = 'm';
 
         return buffer[..length].ToString();
     }
@@ -139,21 +138,27 @@ public static class AnsiColor
     /// <see cref="ConsoleColorMode.NoColor"/>.
     /// </summary>
     public static string ToAnsiForeground(this ConsoleColor color, ConsoleColorMode mode = ConsoleColorMode.TrueColor)
-        => Sequence(color, mode, isBackground: false);
+        => Sequence(color.ToAnsiParameters(mode));
 
     /// <summary>
     /// The escape sequence that selects a terminal slot as the background, in every mode but
     /// <see cref="ConsoleColorMode.NoColor"/>.
     /// </summary>
     public static string ToAnsiBackground(this ConsoleColor color, ConsoleColorMode mode = ConsoleColorMode.TrueColor)
-        => Sequence(color, mode, isBackground: true);
+        => Sequence(color.ToAnsiParameters(mode, isBackground: true));
 
-    // A slot needs no downgrading, so every mode but NoColor renders it the same way. The mode is still read
-    // rather than ignored: an unknown one is as much a caller's mistake here as it is for a variant.
-    private static string Sequence(ConsoleColor color, ConsoleColorMode mode, bool isBackground)
+    /// <summary>
+    /// The SGR parameters for a terminal slot, without the escape and the terminator.
+    /// </summary>
+    /// <remarks>
+    /// A slot needs no downgrading, so every mode but <see cref="ConsoleColorMode.NoColor"/> renders it the
+    /// same way. The mode is still read rather than ignored: an unknown one is as much a caller's mistake here
+    /// as it is for a variant.
+    /// </remarks>
+    public static string ToAnsiParameters(this ConsoleColor color, ConsoleColorMode mode = ConsoleColorMode.TrueColor, bool isBackground = false)
         => mode switch
         {
-            ConsoleColorMode.TrueColor or ConsoleColorMode.Ansi256 or ConsoleColorMode.Ansi16 => SlotSequence(color, isBackground),
+            ConsoleColorMode.TrueColor or ConsoleColorMode.Ansi256 or ConsoleColorMode.Ansi16 => SlotParameters(color, isBackground),
             ConsoleColorMode.NoColor => string.Empty,
             _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unknown console color mode.")
         };

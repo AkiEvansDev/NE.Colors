@@ -5,3 +5,7 @@
 
 # The mirror script is run by bash on a Linux runner; CRLF would break its shebang.
 *.sh text eol=lf
+
+# Generated from the palette by PaletteHtml. Marked so it stays out of diffs and out of the mirror's
+# language statistics, which 96 KB of HTML would otherwise dominate over the library itself.
+examples/palette.html linguist-generated=true

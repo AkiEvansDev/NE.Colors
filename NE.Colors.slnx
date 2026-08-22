@@ -5,7 +5,7 @@
   </Folder>
 
   <Folder Name="/examples/">
-    <Project Path="examples/DemoApp.Colors/DemoApp.Colors.csproj" />
+    <File Path="examples/palette.html" />
   </Folder>
 
   <Folder Name="/solution/">

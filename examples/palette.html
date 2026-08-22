@@ -1,0 +1,1476 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NE.Colors</title>
+    <script>
+      try {
+        const stored = localStorage.getItem("ne-colors-theme");
+        if (stored) { document.documentElement.dataset.theme = stored; }
+      } catch (error) { /* private browsing: the system theme is a fine answer */ }
+    </script>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f5f6f8;
+        --panel: #ffffff;
+        --ink: #16181d;
+        --muted: #6b7280;
+        --line: #e2e5ea;
+        --checker: #00000014;
+        --shadow: 0 1px 2px #16181d0f, 0 10px 30px #16181d0a;
+      }
+      html[data-theme="dark"] {
+        --bg: #0e1013;
+        --panel: #16191e;
+        --ink: #e8eaee;
+        --muted: #949aa4;
+        --line: #262b33;
+        --checker: #ffffff14;
+        --shadow: 0 1px 2px #00000059, 0 10px 30px #00000040;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme="light"]) {
+          --bg: #0e1013;
+          --panel: #16191e;
+          --ink: #e8eaee;
+          --muted: #949aa4;
+          --line: #262b33;
+          --checker: #ffffff14;
+          --shadow: 0 1px 2px #00000059, 0 10px 30px #00000040;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 15px/1.5 ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      code, .mono { font-family: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace; }
+      header, main { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+      header { padding-top: 56px; padding-bottom: 8px; }
+      h1 { margin: 0; font-size: 30px; letter-spacing: -0.02em; }
+      h2 {
+        margin: 0 0 6px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      h3 { margin: 28px 0 12px; font-size: 15px; font-weight: 600; }
+      h3:first-of-type { margin-top: 16px; }
+      .lead, .note { margin: 8px 0 0; color: var(--muted); max-width: 68ch; }
+      .note { font-size: 14px; margin-bottom: 20px; }
+      .toggle {
+        position: absolute;
+        top: 24px;
+        right: 24px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 7px 15px;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .toggle:hover { border-color: var(--muted); }
+      section { padding: 40px 0; border-top: 1px solid var(--line); }
+      section:first-child { border-top: 0; }
+      /* Every family but Accent holds three, and Accent holds six: at 320px a full-width row is exactly one family. */
+      .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+      .swatch {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        width: 100%;
+        height: 96px;
+        padding: 12px 14px;
+        border: 0;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .swatch-name { font-weight: 600; }
+      .swatch-hex {
+        font-family: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+        font-size: 12px;
+        opacity: 0.75;
+      }
+      .ramp { display: flex; height: 12px; }
+      .ramp i { flex: 1; }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        padding: 9px 14px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .meta code { color: var(--ink); }
+      .opacity { display: flex; flex-direction: column; gap: 10px; }
+      .opacity-row { display: flex; align-items: center; gap: 16px; }
+      .opacity-name { flex: 0 0 132px; font-size: 13px; color: var(--muted); }
+      .checker {
+        display: flex;
+        flex: 1;
+        height: 36px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        background-color: var(--panel);
+        background-image:
+          linear-gradient(45deg, var(--checker) 25%, transparent 25%, transparent 75%, var(--checker) 75%),
+          linear-gradient(45deg, var(--checker) 25%, transparent 25%, transparent 75%, var(--checker) 75%);
+        background-size: 16px 16px;
+        background-position: 0 0, 8px 8px;
+      }
+      .checker i { flex: 1; }
+      .terminal {
+        background: #0b0d11;
+        border: 1px solid #222831;
+        border-radius: 12px;
+        padding: 18px 20px;
+        overflow-x: auto;
+        font-family: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.7;
+      }
+      .terminal-head, .terminal-row { display: grid; grid-template-columns: repeat(3, minmax(190px, 1fr)); gap: 12px; }
+      .terminal-head {
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #222831;
+        color: #7d8794;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .terminal-row span { white-space: nowrap; }
+      footer { max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; color: var(--muted); font-size: 13px; }
+      footer a { color: inherit; }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 28px;
+        transform: translate(-50%, 16px);
+        background: var(--ink);
+        color: var(--bg);
+        border-radius: 999px;
+        padding: 9px 18px;
+        font-size: 13px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.16s ease, transform 0.16s ease;
+      }
+      .toast.shown { opacity: 1; transform: translate(-50%, 0); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <button class="toggle" type="button" id="theme">Theme</button>
+      <h1>NE.Colors</h1>
+      <p class="lead">30 colours in 9 families, each adjustable by a tint or a shade in ten steps and by an opacity.</p>
+    </header>
+    <main>
+      <section id="palette">
+        <h2>Palette</h2>
+        <p class="note">Click a swatch to copy its hex. The strip below each one runs from a full shade to a full tint.</p>
+        <h3>Neutral</h3>
+        <div class="grid">
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#787878FF" style="background:#787878FF;color:#ffffff">
+              <span class="swatch-name">Iron Fog</span>
+              <span class="swatch-hex">#787878FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#0C0C0CFF" title="shade 9 &#183; #0C0C0CFF"></i>
+              <i style="background:#181818FF" title="shade 8 &#183; #181818FF"></i>
+              <i style="background:#242424FF" title="shade 7 &#183; #242424FF"></i>
+              <i style="background:#303030FF" title="shade 6 &#183; #303030FF"></i>
+              <i style="background:#3C3C3CFF" title="shade 5 &#183; #3C3C3CFF"></i>
+              <i style="background:#484848FF" title="shade 4 &#183; #484848FF"></i>
+              <i style="background:#545454FF" title="shade 3 &#183; #545454FF"></i>
+              <i style="background:#606060FF" title="shade 2 &#183; #606060FF"></i>
+              <i style="background:#6C6C6CFF" title="shade 1 &#183; #6C6C6CFF"></i>
+              <i style="background:#787878FF" title="base &#183; #787878FF"></i>
+              <i style="background:#868686FF" title="tint 1 &#183; #868686FF"></i>
+              <i style="background:#939393FF" title="tint 2 &#183; #939393FF"></i>
+              <i style="background:#A1A1A1FF" title="tint 3 &#183; #A1A1A1FF"></i>
+              <i style="background:#AEAEAEFF" title="tint 4 &#183; #AEAEAEFF"></i>
+              <i style="background:#BCBCBCFF" title="tint 5 &#183; #BCBCBCFF"></i>
+              <i style="background:#C9C9C9FF" title="tint 6 &#183; #C9C9C9FF"></i>
+              <i style="background:#D7D7D7FF" title="tint 7 &#183; #D7D7D7FF"></i>
+              <i style="background:#E4E4E4FF" title="tint 8 &#183; #E4E4E4FF"></i>
+              <i style="background:#F2F2F2FF" title="tint 9 &#183; #F2F2F2FF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>IronFog</code><span>0</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#64788CFF" style="background:#64788CFF;color:#ffffff">
+              <span class="swatch-name">Silver Night</span>
+              <span class="swatch-hex">#64788CFF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#0A0C0EFF" title="shade 9 &#183; #0A0C0EFF"></i>
+              <i style="background:#14181CFF" title="shade 8 &#183; #14181CFF"></i>
+              <i style="background:#1E242AFF" title="shade 7 &#183; #1E242AFF"></i>
+              <i style="background:#283038FF" title="shade 6 &#183; #283038FF"></i>
+              <i style="background:#323C46FF" title="shade 5 &#183; #323C46FF"></i>
+              <i style="background:#3C4854FF" title="shade 4 &#183; #3C4854FF"></i>
+              <i style="background:#465462FF" title="shade 3 &#183; #465462FF"></i>
+              <i style="background:#506070FF" title="shade 2 &#183; #506070FF"></i>
+              <i style="background:#5A6C7EFF" title="shade 1 &#183; #5A6C7EFF"></i>
+              <i style="background:#64788CFF" title="base &#183; #64788CFF"></i>
+              <i style="background:#748698FF" title="tint 1 &#183; #748698FF"></i>
+              <i style="background:#8393A3FF" title="tint 2 &#183; #8393A3FF"></i>
+              <i style="background:#93A1AFFF" title="tint 3 &#183; #93A1AFFF"></i>
+              <i style="background:#A2AEBAFF" title="tint 4 &#183; #A2AEBAFF"></i>
+              <i style="background:#B2BCC6FF" title="tint 5 &#183; #B2BCC6FF"></i>
+              <i style="background:#C1C9D1FF" title="tint 6 &#183; #C1C9D1FF"></i>
+              <i style="background:#D1D7DDFF" title="tint 7 &#183; #D1D7DDFF"></i>
+              <i style="background:#E0E4E8FF" title="tint 8 &#183; #E0E4E8FF"></i>
+              <i style="background:#F0F2F4FF" title="tint 9 &#183; #F0F2F4FF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>SilverNight</code><span>1</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#8C7878FF" style="background:#8C7878FF;color:#ffffff">
+              <span class="swatch-name">Bronze Dusk</span>
+              <span class="swatch-hex">#8C7878FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#0E0C0CFF" title="shade 9 &#183; #0E0C0CFF"></i>
+              <i style="background:#1C1818FF" title="shade 8 &#183; #1C1818FF"></i>
+              <i style="background:#2A2424FF" title="shade 7 &#183; #2A2424FF"></i>
+              <i style="background:#383030FF" title="shade 6 &#183; #383030FF"></i>
+              <i style="background:#463C3CFF" title="shade 5 &#183; #463C3CFF"></i>
+              <i style="background:#544848FF" title="shade 4 &#183; #544848FF"></i>
+              <i style="background:#625454FF" title="shade 3 &#183; #625454FF"></i>
+              <i style="background:#706060FF" title="shade 2 &#183; #706060FF"></i>
+              <i style="background:#7E6C6CFF" title="shade 1 &#183; #7E6C6CFF"></i>
+              <i style="background:#8C7878FF" title="base &#183; #8C7878FF"></i>
+              <i style="background:#988686FF" title="tint 1 &#183; #988686FF"></i>
+              <i style="background:#A39393FF" title="tint 2 &#183; #A39393FF"></i>
+              <i style="background:#AFA1A1FF" title="tint 3 &#183; #AFA1A1FF"></i>
+              <i style="background:#BAAEAEFF" title="tint 4 &#183; #BAAEAEFF"></i>
+              <i style="background:#C6BCBCFF" title="tint 5 &#183; #C6BCBCFF"></i>
+              <i style="background:#D1C9C9FF" title="tint 6 &#183; #D1C9C9FF"></i>
+              <i style="background:#DDD7D7FF" title="tint 7 &#183; #DDD7D7FF"></i>
+              <i style="background:#E8E4E4FF" title="tint 8 &#183; #E8E4E4FF"></i>
+              <i style="background:#F4F2F2FF" title="tint 9 &#183; #F4F2F2FF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>BronzeDusk</code><span>2</span></p>
+          </article>
+        </div>
+        <h3>Red / Pink</h3>
+        <div class="grid">
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#B42828FF" style="background:#B42828FF;color:#ffffff">
+              <span class="swatch-name">Stellar Red</span>
+              <span class="swatch-hex">#B42828FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#120404FF" title="shade 9 &#183; #120404FF"></i>
+              <i style="background:#240808FF" title="shade 8 &#183; #240808FF"></i>
+              <i style="background:#360C0CFF" title="shade 7 &#183; #360C0CFF"></i>
+              <i style="background:#481010FF" title="shade 6 &#183; #481010FF"></i>
+              <i style="background:#5A1414FF" title="shade 5 &#183; #5A1414FF"></i>
+              <i style="background:#6C1818FF" title="shade 4 &#183; #6C1818FF"></i>
+              <i style="background:#7E1C1CFF" title="shade 3 &#183; #7E1C1CFF"></i>
+              <i style="background:#902020FF" title="shade 2 &#183; #902020FF"></i>
+              <i style="background:#A22424FF" title="shade 1 &#183; #A22424FF"></i>
+              <i style="background:#B42828FF" title="base &#183; #B42828FF"></i>
+              <i style="background:#BC3E3EFF" title="tint 1 &#183; #BC3E3EFF"></i>
+              <i style="background:#C35353FF" title="tint 2 &#183; #C35353FF"></i>
+              <i style="background:#CB6969FF" title="tint 3 &#183; #CB6969FF"></i>
+              <i style="background:#D27E7EFF" title="tint 4 &#183; #D27E7EFF"></i>
+              <i style="background:#DA9494FF" title="tint 5 &#183; #DA9494FF"></i>
+              <i style="background:#E1A9A9FF" title="tint 6 &#183; #E1A9A9FF"></i>
+              <i style="background:#E9BFBFFF" title="tint 7 &#183; #E9BFBFFF"></i>
+              <i style="background:#F0D4D4FF" title="tint 8 &#183; #F0D4D4FF"></i>
+              <i style="background:#F8EAEAFF" title="tint 9 &#183; #F8EAEAFF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>StellarRed</code><span>10</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#F05078FF" style="background:#F05078FF;color:#16181d">
+              <span class="swatch-name">Nebula Rose</span>
+              <span class="swatch-hex">#F05078FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#18080CFF" title="shade 9 &#183; #18080CFF"></i>
+              <i style="background:#301018FF" title="shade 8 &#183; #301018FF"></i>
+              <i style="background:#481824FF" title="shade 7 &#183; #481824FF"></i>
+              <i style="background:#602030FF" title="shade 6 &#183; #602030FF"></i>
+              <i style="background:#78283CFF" title="shade 5 &#183; #78283CFF"></i>
+              <i style="background:#903048FF" title="shade 4 &#183; #903048FF"></i>
+              <i style="background:#A83854FF" title="shade 3 &#183; #A83854FF"></i>
+              <i style="background:#C04060FF" title="shade 2 &#183; #C04060FF"></i>
+              <i style="background:#D8486CFF" title="shade 1 &#183; #D8486CFF"></i>
+              <i style="background:#F05078FF" title="base &#183; #F05078FF"></i>
+              <i style="background:#F26286FF" title="tint 1 &#183; #F26286FF"></i>
+              <i style="background:#F37393FF" title="tint 2 &#183; #F37393FF"></i>
+              <i style="background:#F585A1FF" title="tint 3 &#183; #F585A1FF"></i>
+              <i style="background:#F696AEFF" title="tint 4 &#183; #F696AEFF"></i>
+              <i style="background:#F8A8BCFF" title="tint 5 &#183; #F8A8BCFF"></i>
+              <i style="background:#F9B9C9FF" title="tint 6 &#183; #F9B9C9FF"></i>
+              <i style="background:#FBCBD7FF" title="tint 7 &#183; #FBCBD7FF"></i>
+              <i style="background:#FCDCE4FF" title="tint 8 &#183; #FCDCE4FF"></i>
+              <i style="background:#FEEEF2FF" title="tint 9 &#183; #FEEEF2FF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>NebulaRose</code><span>11</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#F08CB4FF" style="background:#F08CB4FF;color:#16181d">
+              <span class="swatch-name">Lunar Pink</span>
+              <span class="swatch-hex">#F08CB4FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#180E12FF" title="shade 9 &#183; #180E12FF"></i>
+              <i style="background:#301C24FF" title="shade 8 &#183; #301C24FF"></i>
+              <i style="background:#482A36FF" title="shade 7 &#183; #482A36FF"></i>
+              <i style="background:#603848FF" title="shade 6 &#183; #603848FF"></i>
+              <i style="background:#78465AFF" title="shade 5 &#183; #78465AFF"></i>
+              <i style="background:#90546CFF" title="shade 4 &#183; #90546CFF"></i>
+              <i style="background:#A8627EFF" title="shade 3 &#183; #A8627EFF"></i>
+              <i style="background:#C07090FF" title="shade 2 &#183; #C07090FF"></i>
+              <i style="background:#D87EA2FF" title="shade 1 &#183; #D87EA2FF"></i>
+              <i style="background:#F08CB4FF" title="base &#183; #F08CB4FF"></i>
+              <i style="background:#F298BCFF" title="tint 1 &#183; #F298BCFF"></i>
+              <i style="background:#F3A3C3FF" title="tint 2 &#183; #F3A3C3FF"></i>
+              <i style="background:#F5AFCBFF" title="tint 3 &#183; #F5AFCBFF"></i>
+              <i style="background:#F6BAD2FF" title="tint 4 &#183; #F6BAD2FF"></i>
+              <i style="background:#F8C6DAFF" title="tint 5 &#183; #F8C6DAFF"></i>
+              <i style="background:#F9D1E1FF" title="tint 6 &#183; #F9D1E1FF"></i>
+              <i style="background:#FBDDE9FF" title="tint 7 &#183; #FBDDE9FF"></i>
+              <i style="background:#FCE8F0FF" title="tint 8 &#183; #FCE8F0FF"></i>
+              <i style="background:#FEF4F8FF" title="tint 9 &#183; #FEF4F8FF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>LunarPink</code><span>12</span></p>
+          </article>
+        </div>
+        <h3>Orange / Yellow</h3>
+        <div class="grid">
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#C86428FF" style="background:#C86428FF;color:#ffffff">
+              <span class="swatch-name">Solar Amber</span>
+              <span class="swatch-hex">#C86428FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#140A04FF" title="shade 9 &#183; #140A04FF"></i>
+              <i style="background:#281408FF" title="shade 8 &#183; #281408FF"></i>
+              <i style="background:#3C1E0CFF" title="shade 7 &#183; #3C1E0CFF"></i>
+              <i style="background:#502810FF" title="shade 6 &#183; #502810FF"></i>
+              <i style="background:#643214FF" title="shade 5 &#183; #643214FF"></i>
+              <i style="background:#783C18FF" title="shade 4 &#183; #783C18FF"></i>
+              <i style="background:#8C461CFF" title="shade 3 &#183; #8C461CFF"></i>
+              <i style="background:#A05020FF" title="shade 2 &#183; #A05020FF"></i>
+              <i style="background:#B45A24FF" title="shade 1 &#183; #B45A24FF"></i>
+              <i style="background:#C86428FF" title="base &#183; #C86428FF"></i>
+              <i style="background:#CE743EFF" title="tint 1 &#183; #CE743EFF"></i>
+              <i style="background:#D38353FF" title="tint 2 &#183; #D38353FF"></i>
+              <i style="background:#D99369FF" title="tint 3 &#183; #D99369FF"></i>
+              <i style="background:#DEA27EFF" title="tint 4 &#183; #DEA27EFF"></i>
+              <i style="background:#E4B294FF" title="tint 5 &#183; #E4B294FF"></i>
+              <i style="background:#E9C1A9FF" title="tint 6 &#183; #E9C1A9FF"></i>
+              <i style="background:#EFD1BFFF" title="tint 7 &#183; #EFD1BFFF"></i>
+              <i style="background:#F4E0D4FF" title="tint 8 &#183; #F4E0D4FF"></i>
+              <i style="background:#FAF0EAFF" title="tint 9 &#183; #FAF0EAFF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>SolarAmber</code><span>20</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#F0F050FF" style="background:#F0F050FF;color:#16181d">
+              <span class="swatch-name">Nebula Gold</span>
+              <span class="swatch-hex">#F0F050FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#181808FF" title="shade 9 &#183; #181808FF"></i>
+              <i style="background:#303010FF" title="shade 8 &#183; #303010FF"></i>
+              <i style="background:#484818FF" title="shade 7 &#183; #484818FF"></i>
+              <i style="background:#606020FF" title="shade 6 &#183; #606020FF"></i>
+              <i style="background:#787828FF" title="shade 5 &#183; #787828FF"></i>
+              <i style="background:#909030FF" title="shade 4 &#183; #909030FF"></i>
+              <i style="background:#A8A838FF" title="shade 3 &#183; #A8A838FF"></i>
+              <i style="background:#C0C040FF" title="shade 2 &#183; #C0C040FF"></i>
+              <i style="background:#D8D848FF" title="shade 1 &#183; #D8D848FF"></i>
+              <i style="background:#F0F050FF" title="base &#183; #F0F050FF"></i>
+              <i style="background:#F2F262FF" title="tint 1 &#183; #F2F262FF"></i>
+              <i style="background:#F3F373FF" title="tint 2 &#183; #F3F373FF"></i>
+              <i style="background:#F5F585FF" title="tint 3 &#183; #F5F585FF"></i>
+              <i style="background:#F6F696FF" title="tint 4 &#183; #F6F696FF"></i>
+              <i style="background:#F8F8A8FF" title="tint 5 &#183; #F8F8A8FF"></i>
+              <i style="background:#F9F9B9FF" title="tint 6 &#183; #F9F9B9FF"></i>
+              <i style="background:#FBFBCBFF" title="tint 7 &#183; #FBFBCBFF"></i>
+              <i style="background:#FCFCDCFF" title="tint 8 &#183; #FCFCDCFF"></i>
+              <i style="background:#FEFEEEFF" title="tint 9 &#183; #FEFEEEFF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>NebulaGold</code><span>21</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#F0F0A0FF" style="background:#F0F0A0FF;color:#16181d">
+              <span class="swatch-name">Lunar Yellow</span>
+              <span class="swatch-hex">#F0F0A0FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#181810FF" title="shade 9 &#183; #181810FF"></i>
+              <i style="background:#303020FF" title="shade 8 &#183; #303020FF"></i>
+              <i style="background:#484830FF" title="shade 7 &#183; #484830FF"></i>
+              <i style="background:#606040FF" title="shade 6 &#183; #606040FF"></i>
+              <i style="background:#787850FF" title="shade 5 &#183; #787850FF"></i>
+              <i style="background:#909060FF" title="shade 4 &#183; #909060FF"></i>
+              <i style="background:#A8A870FF" title="shade 3 &#183; #A8A870FF"></i>
+              <i style="background:#C0C080FF" title="shade 2 &#183; #C0C080FF"></i>
+              <i style="background:#D8D890FF" title="shade 1 &#183; #D8D890FF"></i>
+              <i style="background:#F0F0A0FF" title="base &#183; #F0F0A0FF"></i>
+              <i style="background:#F2F2AAFF" title="tint 1 &#183; #F2F2AAFF"></i>
+              <i style="background:#F3F3B3FF" title="tint 2 &#183; #F3F3B3FF"></i>
+              <i style="background:#F5F5BDFF" title="tint 3 &#183; #F5F5BDFF"></i>
+              <i style="background:#F6F6C6FF" title="tint 4 &#183; #F6F6C6FF"></i>
+              <i style="background:#F8F8D0FF" title="tint 5 &#183; #F8F8D0FF"></i>
+              <i style="background:#F9F9D9FF" title="tint 6 &#183; #F9F9D9FF"></i>
+              <i style="background:#FBFBE3FF" title="tint 7 &#183; #FBFBE3FF"></i>
+              <i style="background:#FCFCECFF" title="tint 8 &#183; #FCFCECFF"></i>
+              <i style="background:#FEFEF6FF" title="tint 9 &#183; #FEFEF6FF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>LunarYellow</code><span>22</span></p>
+          </article>
+        </div>
+        <h3>Olive / Lime</h3>
+        <div class="grid">
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#64783CFF" style="background:#64783CFF;color:#ffffff">
+              <span class="swatch-name">Eclipse Olive</span>
+              <span class="swatch-hex">#64783CFF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#0A0C06FF" title="shade 9 &#183; #0A0C06FF"></i>
+              <i style="background:#14180CFF" title="shade 8 &#183; #14180CFF"></i>
+              <i style="background:#1E2412FF" title="shade 7 &#183; #1E2412FF"></i>
+              <i style="background:#283018FF" title="shade 6 &#183; #283018FF"></i>
+              <i style="background:#323C1EFF" title="shade 5 &#183; #323C1EFF"></i>
+              <i style="background:#3C4824FF" title="shade 4 &#183; #3C4824FF"></i>
+              <i style="background:#46542AFF" title="shade 3 &#183; #46542AFF"></i>
+              <i style="background:#506030FF" title="shade 2 &#183; #506030FF"></i>
+              <i style="background:#5A6C36FF" title="shade 1 &#183; #5A6C36FF"></i>
+              <i style="background:#64783CFF" title="base &#183; #64783CFF"></i>
+              <i style="background:#748650FF" title="tint 1 &#183; #748650FF"></i>
+              <i style="background:#839363FF" title="tint 2 &#183; #839363FF"></i>
+              <i style="background:#93A177FF" title="tint 3 &#183; #93A177FF"></i>
+              <i style="background:#A2AE8AFF" title="tint 4 &#183; #A2AE8AFF"></i>
+              <i style="background:#B2BC9EFF" title="tint 5 &#183; #B2BC9EFF"></i>
+              <i style="background:#C1C9B1FF" title="tint 6 &#183; #C1C9B1FF"></i>
+              <i style="background:#D1D7C5FF" title="tint 7 &#183; #D1D7C5FF"></i>
+              <i style="background:#E0E4D8FF" title="tint 8 &#183; #E0E4D8FF"></i>
+              <i style="background:#F0F2ECFF" title="tint 9 &#183; #F0F2ECFF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>EclipseOlive</code><span>30</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#A0B450FF" style="background:#A0B450FF;color:#16181d">
+              <span class="swatch-name">Nebula Lime</span>
+              <span class="swatch-hex">#A0B450FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#101208FF" title="shade 9 &#183; #101208FF"></i>
+              <i style="background:#202410FF" title="shade 8 &#183; #202410FF"></i>
+              <i style="background:#303618FF" title="shade 7 &#183; #303618FF"></i>
+              <i style="background:#404820FF" title="shade 6 &#183; #404820FF"></i>
+              <i style="background:#505A28FF" title="shade 5 &#183; #505A28FF"></i>
+              <i style="background:#606C30FF" title="shade 4 &#183; #606C30FF"></i>
+              <i style="background:#707E38FF" title="shade 3 &#183; #707E38FF"></i>
+              <i style="background:#809040FF" title="shade 2 &#183; #809040FF"></i>
+              <i style="background:#90A248FF" title="shade 1 &#183; #90A248FF"></i>
+              <i style="background:#A0B450FF" title="base &#183; #A0B450FF"></i>
+              <i style="background:#AABC62FF" title="tint 1 &#183; #AABC62FF"></i>
+              <i style="background:#B3C373FF" title="tint 2 &#183; #B3C373FF"></i>
+              <i style="background:#BDCB85FF" title="tint 3 &#183; #BDCB85FF"></i>
+              <i style="background:#C6D296FF" title="tint 4 &#183; #C6D296FF"></i>
+              <i style="background:#D0DAA8FF" title="tint 5 &#183; #D0DAA8FF"></i>
+              <i style="background:#D9E1B9FF" title="tint 6 &#183; #D9E1B9FF"></i>
+              <i style="background:#E3E9CBFF" title="tint 7 &#183; #E3E9CBFF"></i>
+              <i style="background:#ECF0DCFF" title="tint 8 &#183; #ECF0DCFF"></i>
+              <i style="background:#F6F8EEFF" title="tint 9 &#183; #F6F8EEFF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>NebulaLime</code><span>31</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#C8DCA0FF" style="background:#C8DCA0FF;color:#16181d">
+              <span class="swatch-name">Lunar Sage</span>
+              <span class="swatch-hex">#C8DCA0FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#141610FF" title="shade 9 &#183; #141610FF"></i>
+              <i style="background:#282C20FF" title="shade 8 &#183; #282C20FF"></i>
+              <i style="background:#3C4230FF" title="shade 7 &#183; #3C4230FF"></i>
+              <i style="background:#505840FF" title="shade 6 &#183; #505840FF"></i>
+              <i style="background:#646E50FF" title="shade 5 &#183; #646E50FF"></i>
+              <i style="background:#788460FF" title="shade 4 &#183; #788460FF"></i>
+              <i style="background:#8C9A70FF" title="shade 3 &#183; #8C9A70FF"></i>
+              <i style="background:#A0B080FF" title="shade 2 &#183; #A0B080FF"></i>
+              <i style="background:#B4C690FF" title="shade 1 &#183; #B4C690FF"></i>
+              <i style="background:#C8DCA0FF" title="base &#183; #C8DCA0FF"></i>
+              <i style="background:#CEE0AAFF" title="tint 1 &#183; #CEE0AAFF"></i>
+              <i style="background:#D3E3B3FF" title="tint 2 &#183; #D3E3B3FF"></i>
+              <i style="background:#D9E7BDFF" title="tint 3 &#183; #D9E7BDFF"></i>
+              <i style="background:#DEEAC6FF" title="tint 4 &#183; #DEEAC6FF"></i>
+              <i style="background:#E4EED0FF" title="tint 5 &#183; #E4EED0FF"></i>
+              <i style="background:#E9F1D9FF" title="tint 6 &#183; #E9F1D9FF"></i>
+              <i style="background:#EFF5E3FF" title="tint 7 &#183; #EFF5E3FF"></i>
+              <i style="background:#F4F8ECFF" title="tint 8 &#183; #F4F8ECFF"></i>
+              <i style="background:#FAFCF6FF" title="tint 9 &#183; #FAFCF6FF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>LunarSage</code><span>32</span></p>
+          </article>
+        </div>
+        <h3>Green</h3>
+        <div class="grid">
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#287828FF" style="background:#287828FF;color:#ffffff">
+              <span class="swatch-name">Aurora Green</span>
+              <span class="swatch-hex">#287828FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#040C04FF" title="shade 9 &#183; #040C04FF"></i>
+              <i style="background:#081808FF" title="shade 8 &#183; #081808FF"></i>
+              <i style="background:#0C240CFF" title="shade 7 &#183; #0C240CFF"></i>
+              <i style="background:#103010FF" title="shade 6 &#183; #103010FF"></i>
+              <i style="background:#143C14FF" title="shade 5 &#183; #143C14FF"></i>
+              <i style="background:#184818FF" title="shade 4 &#183; #184818FF"></i>
+              <i style="background:#1C541CFF" title="shade 3 &#183; #1C541CFF"></i>
+              <i style="background:#206020FF" title="shade 2 &#183; #206020FF"></i>
+              <i style="background:#246C24FF" title="shade 1 &#183; #246C24FF"></i>
+              <i style="background:#287828FF" title="base &#183; #287828FF"></i>
+              <i style="background:#3E863EFF" title="tint 1 &#183; #3E863EFF"></i>
+              <i style="background:#539353FF" title="tint 2 &#183; #539353FF"></i>
+              <i style="background:#69A169FF" title="tint 3 &#183; #69A169FF"></i>
+              <i style="background:#7EAE7EFF" title="tint 4 &#183; #7EAE7EFF"></i>
+              <i style="background:#94BC94FF" title="tint 5 &#183; #94BC94FF"></i>
+              <i style="background:#A9C9A9FF" title="tint 6 &#183; #A9C9A9FF"></i>
+              <i style="background:#BFD7BFFF" title="tint 7 &#183; #BFD7BFFF"></i>
+              <i style="background:#D4E4D4FF" title="tint 8 &#183; #D4E4D4FF"></i>
+              <i style="background:#EAF2EAFF" title="tint 9 &#183; #EAF2EAFF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>AuroraGreen</code><span>40</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#64A064FF" style="background:#64A064FF;color:#16181d">
+              <span class="swatch-name">Nebula Mint</span>
+              <span class="swatch-hex">#64A064FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#0A100AFF" title="shade 9 &#183; #0A100AFF"></i>
+              <i style="background:#142014FF" title="shade 8 &#183; #142014FF"></i>
+              <i style="background:#1E301EFF" title="shade 7 &#183; #1E301EFF"></i>
+              <i style="background:#284028FF" title="shade 6 &#183; #284028FF"></i>
+              <i style="background:#325032FF" title="shade 5 &#183; #325032FF"></i>
+              <i style="background:#3C603CFF" title="shade 4 &#183; #3C603CFF"></i>
+              <i style="background:#467046FF" title="shade 3 &#183; #467046FF"></i>
+              <i style="background:#508050FF" title="shade 2 &#183; #508050FF"></i>
+              <i style="background:#5A905AFF" title="shade 1 &#183; #5A905AFF"></i>
+              <i style="background:#64A064FF" title="base &#183; #64A064FF"></i>
+              <i style="background:#74AA74FF" title="tint 1 &#183; #74AA74FF"></i>
+              <i style="background:#83B383FF" title="tint 2 &#183; #83B383FF"></i>
+              <i style="background:#93BD93FF" title="tint 3 &#183; #93BD93FF"></i>
+              <i style="background:#A2C6A2FF" title="tint 4 &#183; #A2C6A2FF"></i>
+              <i style="background:#B2D0B2FF" title="tint 5 &#183; #B2D0B2FF"></i>
+              <i style="background:#C1D9C1FF" title="tint 6 &#183; #C1D9C1FF"></i>
+              <i style="background:#D1E3D1FF" title="tint 7 &#183; #D1E3D1FF"></i>
+              <i style="background:#E0ECE0FF" title="tint 8 &#183; #E0ECE0FF"></i>
+              <i style="background:#F0F6F0FF" title="tint 9 &#183; #F0F6F0FF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>NebulaMint</code><span>41</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#8CB48CFF" style="background:#8CB48CFF;color:#16181d">
+              <span class="swatch-name">Lunar Fern</span>
+              <span class="swatch-hex">#8CB48CFF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#0E120EFF" title="shade 9 &#183; #0E120EFF"></i>
+              <i style="background:#1C241CFF" title="shade 8 &#183; #1C241CFF"></i>
+              <i style="background:#2A362AFF" title="shade 7 &#183; #2A362AFF"></i>
+              <i style="background:#384838FF" title="shade 6 &#183; #384838FF"></i>
+              <i style="background:#465A46FF" title="shade 5 &#183; #465A46FF"></i>
+              <i style="background:#546C54FF" title="shade 4 &#183; #546C54FF"></i>
+              <i style="background:#627E62FF" title="shade 3 &#183; #627E62FF"></i>
+              <i style="background:#709070FF" title="shade 2 &#183; #709070FF"></i>
+              <i style="background:#7EA27EFF" title="shade 1 &#183; #7EA27EFF"></i>
+              <i style="background:#8CB48CFF" title="base &#183; #8CB48CFF"></i>
+              <i style="background:#98BC98FF" title="tint 1 &#183; #98BC98FF"></i>
+              <i style="background:#A3C3A3FF" title="tint 2 &#183; #A3C3A3FF"></i>
+              <i style="background:#AFCBAFFF" title="tint 3 &#183; #AFCBAFFF"></i>
+              <i style="background:#BAD2BAFF" title="tint 4 &#183; #BAD2BAFF"></i>
+              <i style="background:#C6DAC6FF" title="tint 5 &#183; #C6DAC6FF"></i>
+              <i style="background:#D1E1D1FF" title="tint 6 &#183; #D1E1D1FF"></i>
+              <i style="background:#DDE9DDFF" title="tint 7 &#183; #DDE9DDFF"></i>
+              <i style="background:#E8F0E8FF" title="tint 8 &#183; #E8F0E8FF"></i>
+              <i style="background:#F4F8F4FF" title="tint 9 &#183; #F4F8F4FF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>LunarFern</code><span>42</span></p>
+          </article>
+        </div>
+        <h3>Teal / Cyan</h3>
+        <div class="grid">
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#006E64FF" style="background:#006E64FF;color:#ffffff">
+              <span class="swatch-name">Astral Teal</span>
+              <span class="swatch-hex">#006E64FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#000B0AFF" title="shade 9 &#183; #000B0AFF"></i>
+              <i style="background:#001614FF" title="shade 8 &#183; #001614FF"></i>
+              <i style="background:#00211EFF" title="shade 7 &#183; #00211EFF"></i>
+              <i style="background:#002C28FF" title="shade 6 &#183; #002C28FF"></i>
+              <i style="background:#003732FF" title="shade 5 &#183; #003732FF"></i>
+              <i style="background:#00423CFF" title="shade 4 &#183; #00423CFF"></i>
+              <i style="background:#004D46FF" title="shade 3 &#183; #004D46FF"></i>
+              <i style="background:#005850FF" title="shade 2 &#183; #005850FF"></i>
+              <i style="background:#00635AFF" title="shade 1 &#183; #00635AFF"></i>
+              <i style="background:#006E64FF" title="base &#183; #006E64FF"></i>
+              <i style="background:#1A7D74FF" title="tint 1 &#183; #1A7D74FF"></i>
+              <i style="background:#338B83FF" title="tint 2 &#183; #338B83FF"></i>
+              <i style="background:#4D9A93FF" title="tint 3 &#183; #4D9A93FF"></i>
+              <i style="background:#66A8A2FF" title="tint 4 &#183; #66A8A2FF"></i>
+              <i style="background:#80B7B2FF" title="tint 5 &#183; #80B7B2FF"></i>
+              <i style="background:#99C5C1FF" title="tint 6 &#183; #99C5C1FF"></i>
+              <i style="background:#B3D4D1FF" title="tint 7 &#183; #B3D4D1FF"></i>
+              <i style="background:#CCE2E0FF" title="tint 8 &#183; #CCE2E0FF"></i>
+              <i style="background:#E6F1F0FF" title="tint 9 &#183; #E6F1F0FF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>AstralTeal</code><span>50</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#28B4B4FF" style="background:#28B4B4FF;color:#16181d">
+              <span class="swatch-name">Nebula Cyan</span>
+              <span class="swatch-hex">#28B4B4FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#041212FF" title="shade 9 &#183; #041212FF"></i>
+              <i style="background:#082424FF" title="shade 8 &#183; #082424FF"></i>
+              <i style="background:#0C3636FF" title="shade 7 &#183; #0C3636FF"></i>
+              <i style="background:#104848FF" title="shade 6 &#183; #104848FF"></i>
+              <i style="background:#145A5AFF" title="shade 5 &#183; #145A5AFF"></i>
+              <i style="background:#186C6CFF" title="shade 4 &#183; #186C6CFF"></i>
+              <i style="background:#1C7E7EFF" title="shade 3 &#183; #1C7E7EFF"></i>
+              <i style="background:#209090FF" title="shade 2 &#183; #209090FF"></i>
+              <i style="background:#24A2A2FF" title="shade 1 &#183; #24A2A2FF"></i>
+              <i style="background:#28B4B4FF" title="base &#183; #28B4B4FF"></i>
+              <i style="background:#3EBCBCFF" title="tint 1 &#183; #3EBCBCFF"></i>
+              <i style="background:#53C3C3FF" title="tint 2 &#183; #53C3C3FF"></i>
+              <i style="background:#69CBCBFF" title="tint 3 &#183; #69CBCBFF"></i>
+              <i style="background:#7ED2D2FF" title="tint 4 &#183; #7ED2D2FF"></i>
+              <i style="background:#94DADAFF" title="tint 5 &#183; #94DADAFF"></i>
+              <i style="background:#A9E1E1FF" title="tint 6 &#183; #A9E1E1FF"></i>
+              <i style="background:#BFE9E9FF" title="tint 7 &#183; #BFE9E9FF"></i>
+              <i style="background:#D4F0F0FF" title="tint 8 &#183; #D4F0F0FF"></i>
+              <i style="background:#EAF8F8FF" title="tint 9 &#183; #EAF8F8FF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>NebulaCyan</code><span>51</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#78C8C8FF" style="background:#78C8C8FF;color:#16181d">
+              <span class="swatch-name">Lunar Moss</span>
+              <span class="swatch-hex">#78C8C8FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#0C1414FF" title="shade 9 &#183; #0C1414FF"></i>
+              <i style="background:#182828FF" title="shade 8 &#183; #182828FF"></i>
+              <i style="background:#243C3CFF" title="shade 7 &#183; #243C3CFF"></i>
+              <i style="background:#305050FF" title="shade 6 &#183; #305050FF"></i>
+              <i style="background:#3C6464FF" title="shade 5 &#183; #3C6464FF"></i>
+              <i style="background:#487878FF" title="shade 4 &#183; #487878FF"></i>
+              <i style="background:#548C8CFF" title="shade 3 &#183; #548C8CFF"></i>
+              <i style="background:#60A0A0FF" title="shade 2 &#183; #60A0A0FF"></i>
+              <i style="background:#6CB4B4FF" title="shade 1 &#183; #6CB4B4FF"></i>
+              <i style="background:#78C8C8FF" title="base &#183; #78C8C8FF"></i>
+              <i style="background:#86CECEFF" title="tint 1 &#183; #86CECEFF"></i>
+              <i style="background:#93D3D3FF" title="tint 2 &#183; #93D3D3FF"></i>
+              <i style="background:#A1D9D9FF" title="tint 3 &#183; #A1D9D9FF"></i>
+              <i style="background:#AEDEDEFF" title="tint 4 &#183; #AEDEDEFF"></i>
+              <i style="background:#BCE4E4FF" title="tint 5 &#183; #BCE4E4FF"></i>
+              <i style="background:#C9E9E9FF" title="tint 6 &#183; #C9E9E9FF"></i>
+              <i style="background:#D7EFEFFF" title="tint 7 &#183; #D7EFEFFF"></i>
+              <i style="background:#E4F4F4FF" title="tint 8 &#183; #E4F4F4FF"></i>
+              <i style="background:#F2FAFAFF" title="tint 9 &#183; #F2FAFAFF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>LunarMoss</code><span>52</span></p>
+          </article>
+        </div>
+        <h3>Blue</h3>
+        <div class="grid">
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#2850A0FF" style="background:#2850A0FF;color:#ffffff">
+              <span class="swatch-name">Quantum Blue</span>
+              <span class="swatch-hex">#2850A0FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#040810FF" title="shade 9 &#183; #040810FF"></i>
+              <i style="background:#081020FF" title="shade 8 &#183; #081020FF"></i>
+              <i style="background:#0C1830FF" title="shade 7 &#183; #0C1830FF"></i>
+              <i style="background:#102040FF" title="shade 6 &#183; #102040FF"></i>
+              <i style="background:#142850FF" title="shade 5 &#183; #142850FF"></i>
+              <i style="background:#183060FF" title="shade 4 &#183; #183060FF"></i>
+              <i style="background:#1C3870FF" title="shade 3 &#183; #1C3870FF"></i>
+              <i style="background:#204080FF" title="shade 2 &#183; #204080FF"></i>
+              <i style="background:#244890FF" title="shade 1 &#183; #244890FF"></i>
+              <i style="background:#2850A0FF" title="base &#183; #2850A0FF"></i>
+              <i style="background:#3E62AAFF" title="tint 1 &#183; #3E62AAFF"></i>
+              <i style="background:#5373B3FF" title="tint 2 &#183; #5373B3FF"></i>
+              <i style="background:#6985BDFF" title="tint 3 &#183; #6985BDFF"></i>
+              <i style="background:#7E96C6FF" title="tint 4 &#183; #7E96C6FF"></i>
+              <i style="background:#94A8D0FF" title="tint 5 &#183; #94A8D0FF"></i>
+              <i style="background:#A9B9D9FF" title="tint 6 &#183; #A9B9D9FF"></i>
+              <i style="background:#BFCBE3FF" title="tint 7 &#183; #BFCBE3FF"></i>
+              <i style="background:#D4DCECFF" title="tint 8 &#183; #D4DCECFF"></i>
+              <i style="background:#EAEEF6FF" title="tint 9 &#183; #EAEEF6FF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>QuantumBlue</code><span>60</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#508CC8FF" style="background:#508CC8FF;color:#16181d">
+              <span class="swatch-name">Nebula Aqua</span>
+              <span class="swatch-hex">#508CC8FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#080E14FF" title="shade 9 &#183; #080E14FF"></i>
+              <i style="background:#101C28FF" title="shade 8 &#183; #101C28FF"></i>
+              <i style="background:#182A3CFF" title="shade 7 &#183; #182A3CFF"></i>
+              <i style="background:#203850FF" title="shade 6 &#183; #203850FF"></i>
+              <i style="background:#284664FF" title="shade 5 &#183; #284664FF"></i>
+              <i style="background:#305478FF" title="shade 4 &#183; #305478FF"></i>
+              <i style="background:#38628CFF" title="shade 3 &#183; #38628CFF"></i>
+              <i style="background:#4070A0FF" title="shade 2 &#183; #4070A0FF"></i>
+              <i style="background:#487EB4FF" title="shade 1 &#183; #487EB4FF"></i>
+              <i style="background:#508CC8FF" title="base &#183; #508CC8FF"></i>
+              <i style="background:#6298CEFF" title="tint 1 &#183; #6298CEFF"></i>
+              <i style="background:#73A3D3FF" title="tint 2 &#183; #73A3D3FF"></i>
+              <i style="background:#85AFD9FF" title="tint 3 &#183; #85AFD9FF"></i>
+              <i style="background:#96BADEFF" title="tint 4 &#183; #96BADEFF"></i>
+              <i style="background:#A8C6E4FF" title="tint 5 &#183; #A8C6E4FF"></i>
+              <i style="background:#B9D1E9FF" title="tint 6 &#183; #B9D1E9FF"></i>
+              <i style="background:#CBDDEFFF" title="tint 7 &#183; #CBDDEFFF"></i>
+              <i style="background:#DCE8F4FF" title="tint 8 &#183; #DCE8F4FF"></i>
+              <i style="background:#EEF4FAFF" title="tint 9 &#183; #EEF4FAFF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>NebulaAqua</code><span>61</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#A0B4DCFF" style="background:#A0B4DCFF;color:#16181d">
+              <span class="swatch-name">Lunar Azure</span>
+              <span class="swatch-hex">#A0B4DCFF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#101216FF" title="shade 9 &#183; #101216FF"></i>
+              <i style="background:#20242CFF" title="shade 8 &#183; #20242CFF"></i>
+              <i style="background:#303642FF" title="shade 7 &#183; #303642FF"></i>
+              <i style="background:#404858FF" title="shade 6 &#183; #404858FF"></i>
+              <i style="background:#505A6EFF" title="shade 5 &#183; #505A6EFF"></i>
+              <i style="background:#606C84FF" title="shade 4 &#183; #606C84FF"></i>
+              <i style="background:#707E9AFF" title="shade 3 &#183; #707E9AFF"></i>
+              <i style="background:#8090B0FF" title="shade 2 &#183; #8090B0FF"></i>
+              <i style="background:#90A2C6FF" title="shade 1 &#183; #90A2C6FF"></i>
+              <i style="background:#A0B4DCFF" title="base &#183; #A0B4DCFF"></i>
+              <i style="background:#AABCE0FF" title="tint 1 &#183; #AABCE0FF"></i>
+              <i style="background:#B3C3E3FF" title="tint 2 &#183; #B3C3E3FF"></i>
+              <i style="background:#BDCBE7FF" title="tint 3 &#183; #BDCBE7FF"></i>
+              <i style="background:#C6D2EAFF" title="tint 4 &#183; #C6D2EAFF"></i>
+              <i style="background:#D0DAEEFF" title="tint 5 &#183; #D0DAEEFF"></i>
+              <i style="background:#D9E1F1FF" title="tint 6 &#183; #D9E1F1FF"></i>
+              <i style="background:#E3E9F5FF" title="tint 7 &#183; #E3E9F5FF"></i>
+              <i style="background:#ECF0F8FF" title="tint 8 &#183; #ECF0F8FF"></i>
+              <i style="background:#F6F8FCFF" title="tint 9 &#183; #F6F8FCFF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>LunarAzure</code><span>62</span></p>
+          </article>
+        </div>
+        <h3>Purple</h3>
+        <div class="grid">
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#503CB4FF" style="background:#503CB4FF;color:#ffffff">
+              <span class="swatch-name">Nova Purple</span>
+              <span class="swatch-hex">#503CB4FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#080612FF" title="shade 9 &#183; #080612FF"></i>
+              <i style="background:#100C24FF" title="shade 8 &#183; #100C24FF"></i>
+              <i style="background:#181236FF" title="shade 7 &#183; #181236FF"></i>
+              <i style="background:#201848FF" title="shade 6 &#183; #201848FF"></i>
+              <i style="background:#281E5AFF" title="shade 5 &#183; #281E5AFF"></i>
+              <i style="background:#30246CFF" title="shade 4 &#183; #30246CFF"></i>
+              <i style="background:#382A7EFF" title="shade 3 &#183; #382A7EFF"></i>
+              <i style="background:#403090FF" title="shade 2 &#183; #403090FF"></i>
+              <i style="background:#4836A2FF" title="shade 1 &#183; #4836A2FF"></i>
+              <i style="background:#503CB4FF" title="base &#183; #503CB4FF"></i>
+              <i style="background:#6250BCFF" title="tint 1 &#183; #6250BCFF"></i>
+              <i style="background:#7363C3FF" title="tint 2 &#183; #7363C3FF"></i>
+              <i style="background:#8577CBFF" title="tint 3 &#183; #8577CBFF"></i>
+              <i style="background:#968AD2FF" title="tint 4 &#183; #968AD2FF"></i>
+              <i style="background:#A89EDAFF" title="tint 5 &#183; #A89EDAFF"></i>
+              <i style="background:#B9B1E1FF" title="tint 6 &#183; #B9B1E1FF"></i>
+              <i style="background:#CBC5E9FF" title="tint 7 &#183; #CBC5E9FF"></i>
+              <i style="background:#DCD8F0FF" title="tint 8 &#183; #DCD8F0FF"></i>
+              <i style="background:#EEECF8FF" title="tint 9 &#183; #EEECF8FF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>NovaPurple</code><span>70</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#A064C8FF" style="background:#A064C8FF;color:#16181d">
+              <span class="swatch-name">Nebula Violet</span>
+              <span class="swatch-hex">#A064C8FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#100A14FF" title="shade 9 &#183; #100A14FF"></i>
+              <i style="background:#201428FF" title="shade 8 &#183; #201428FF"></i>
+              <i style="background:#301E3CFF" title="shade 7 &#183; #301E3CFF"></i>
+              <i style="background:#402850FF" title="shade 6 &#183; #402850FF"></i>
+              <i style="background:#503264FF" title="shade 5 &#183; #503264FF"></i>
+              <i style="background:#603C78FF" title="shade 4 &#183; #603C78FF"></i>
+              <i style="background:#70468CFF" title="shade 3 &#183; #70468CFF"></i>
+              <i style="background:#8050A0FF" title="shade 2 &#183; #8050A0FF"></i>
+              <i style="background:#905AB4FF" title="shade 1 &#183; #905AB4FF"></i>
+              <i style="background:#A064C8FF" title="base &#183; #A064C8FF"></i>
+              <i style="background:#AA74CEFF" title="tint 1 &#183; #AA74CEFF"></i>
+              <i style="background:#B383D3FF" title="tint 2 &#183; #B383D3FF"></i>
+              <i style="background:#BD93D9FF" title="tint 3 &#183; #BD93D9FF"></i>
+              <i style="background:#C6A2DEFF" title="tint 4 &#183; #C6A2DEFF"></i>
+              <i style="background:#D0B2E4FF" title="tint 5 &#183; #D0B2E4FF"></i>
+              <i style="background:#D9C1E9FF" title="tint 6 &#183; #D9C1E9FF"></i>
+              <i style="background:#E3D1EFFF" title="tint 7 &#183; #E3D1EFFF"></i>
+              <i style="background:#ECE0F4FF" title="tint 8 &#183; #ECE0F4FF"></i>
+              <i style="background:#F6F0FAFF" title="tint 9 &#183; #F6F0FAFF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>NebulaViolet</code><span>71</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#B4A0DCFF" style="background:#B4A0DCFF;color:#16181d">
+              <span class="swatch-name">Lunar Lavender</span>
+              <span class="swatch-hex">#B4A0DCFF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#121016FF" title="shade 9 &#183; #121016FF"></i>
+              <i style="background:#24202CFF" title="shade 8 &#183; #24202CFF"></i>
+              <i style="background:#363042FF" title="shade 7 &#183; #363042FF"></i>
+              <i style="background:#484058FF" title="shade 6 &#183; #484058FF"></i>
+              <i style="background:#5A506EFF" title="shade 5 &#183; #5A506EFF"></i>
+              <i style="background:#6C6084FF" title="shade 4 &#183; #6C6084FF"></i>
+              <i style="background:#7E709AFF" title="shade 3 &#183; #7E709AFF"></i>
+              <i style="background:#9080B0FF" title="shade 2 &#183; #9080B0FF"></i>
+              <i style="background:#A290C6FF" title="shade 1 &#183; #A290C6FF"></i>
+              <i style="background:#B4A0DCFF" title="base &#183; #B4A0DCFF"></i>
+              <i style="background:#BCAAE0FF" title="tint 1 &#183; #BCAAE0FF"></i>
+              <i style="background:#C3B3E3FF" title="tint 2 &#183; #C3B3E3FF"></i>
+              <i style="background:#CBBDE7FF" title="tint 3 &#183; #CBBDE7FF"></i>
+              <i style="background:#D2C6EAFF" title="tint 4 &#183; #D2C6EAFF"></i>
+              <i style="background:#DAD0EEFF" title="tint 5 &#183; #DAD0EEFF"></i>
+              <i style="background:#E1D9F1FF" title="tint 6 &#183; #E1D9F1FF"></i>
+              <i style="background:#E9E3F5FF" title="tint 7 &#183; #E9E3F5FF"></i>
+              <i style="background:#F0ECF8FF" title="tint 8 &#183; #F0ECF8FF"></i>
+              <i style="background:#F8F6FCFF" title="tint 9 &#183; #F8F6FCFF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>LunarLavender</code><span>72</span></p>
+          </article>
+        </div>
+        <h3>Accent</h3>
+        <div class="grid">
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#50C850FF" style="background:#50C850FF;color:#16181d">
+              <span class="swatch-name">Comet</span>
+              <span class="swatch-hex">#50C850FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#081408FF" title="shade 9 &#183; #081408FF"></i>
+              <i style="background:#102810FF" title="shade 8 &#183; #102810FF"></i>
+              <i style="background:#183C18FF" title="shade 7 &#183; #183C18FF"></i>
+              <i style="background:#205020FF" title="shade 6 &#183; #205020FF"></i>
+              <i style="background:#286428FF" title="shade 5 &#183; #286428FF"></i>
+              <i style="background:#307830FF" title="shade 4 &#183; #307830FF"></i>
+              <i style="background:#388C38FF" title="shade 3 &#183; #388C38FF"></i>
+              <i style="background:#40A040FF" title="shade 2 &#183; #40A040FF"></i>
+              <i style="background:#48B448FF" title="shade 1 &#183; #48B448FF"></i>
+              <i style="background:#50C850FF" title="base &#183; #50C850FF"></i>
+              <i style="background:#62CE62FF" title="tint 1 &#183; #62CE62FF"></i>
+              <i style="background:#73D373FF" title="tint 2 &#183; #73D373FF"></i>
+              <i style="background:#85D985FF" title="tint 3 &#183; #85D985FF"></i>
+              <i style="background:#96DE96FF" title="tint 4 &#183; #96DE96FF"></i>
+              <i style="background:#A8E4A8FF" title="tint 5 &#183; #A8E4A8FF"></i>
+              <i style="background:#B9E9B9FF" title="tint 6 &#183; #B9E9B9FF"></i>
+              <i style="background:#CBEFCBFF" title="tint 7 &#183; #CBEFCBFF"></i>
+              <i style="background:#DCF4DCFF" title="tint 8 &#183; #DCF4DCFF"></i>
+              <i style="background:#EEFAEEFF" title="tint 9 &#183; #EEFAEEFF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>Comet</code><span>80</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#DC5050FF" style="background:#DC5050FF;color:#ffffff">
+              <span class="swatch-name">Flare</span>
+              <span class="swatch-hex">#DC5050FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#160808FF" title="shade 9 &#183; #160808FF"></i>
+              <i style="background:#2C1010FF" title="shade 8 &#183; #2C1010FF"></i>
+              <i style="background:#421818FF" title="shade 7 &#183; #421818FF"></i>
+              <i style="background:#582020FF" title="shade 6 &#183; #582020FF"></i>
+              <i style="background:#6E2828FF" title="shade 5 &#183; #6E2828FF"></i>
+              <i style="background:#843030FF" title="shade 4 &#183; #843030FF"></i>
+              <i style="background:#9A3838FF" title="shade 3 &#183; #9A3838FF"></i>
+              <i style="background:#B04040FF" title="shade 2 &#183; #B04040FF"></i>
+              <i style="background:#C64848FF" title="shade 1 &#183; #C64848FF"></i>
+              <i style="background:#DC5050FF" title="base &#183; #DC5050FF"></i>
+              <i style="background:#E06262FF" title="tint 1 &#183; #E06262FF"></i>
+              <i style="background:#E37373FF" title="tint 2 &#183; #E37373FF"></i>
+              <i style="background:#E78585FF" title="tint 3 &#183; #E78585FF"></i>
+              <i style="background:#EA9696FF" title="tint 4 &#183; #EA9696FF"></i>
+              <i style="background:#EEA8A8FF" title="tint 5 &#183; #EEA8A8FF"></i>
+              <i style="background:#F1B9B9FF" title="tint 6 &#183; #F1B9B9FF"></i>
+              <i style="background:#F5CBCBFF" title="tint 7 &#183; #F5CBCBFF"></i>
+              <i style="background:#F8DCDCFF" title="tint 8 &#183; #F8DCDCFF"></i>
+              <i style="background:#FCEEEEFF" title="tint 9 &#183; #FCEEEEFF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>Flare</code><span>81</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#DC7850FF" style="background:#DC7850FF;color:#16181d">
+              <span class="swatch-name">Ember</span>
+              <span class="swatch-hex">#DC7850FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#160C08FF" title="shade 9 &#183; #160C08FF"></i>
+              <i style="background:#2C1810FF" title="shade 8 &#183; #2C1810FF"></i>
+              <i style="background:#422418FF" title="shade 7 &#183; #422418FF"></i>
+              <i style="background:#583020FF" title="shade 6 &#183; #583020FF"></i>
+              <i style="background:#6E3C28FF" title="shade 5 &#183; #6E3C28FF"></i>
+              <i style="background:#844830FF" title="shade 4 &#183; #844830FF"></i>
+              <i style="background:#9A5438FF" title="shade 3 &#183; #9A5438FF"></i>
+              <i style="background:#B06040FF" title="shade 2 &#183; #B06040FF"></i>
+              <i style="background:#C66C48FF" title="shade 1 &#183; #C66C48FF"></i>
+              <i style="background:#DC7850FF" title="base &#183; #DC7850FF"></i>
+              <i style="background:#E08662FF" title="tint 1 &#183; #E08662FF"></i>
+              <i style="background:#E39373FF" title="tint 2 &#183; #E39373FF"></i>
+              <i style="background:#E7A185FF" title="tint 3 &#183; #E7A185FF"></i>
+              <i style="background:#EAAE96FF" title="tint 4 &#183; #EAAE96FF"></i>
+              <i style="background:#EEBCA8FF" title="tint 5 &#183; #EEBCA8FF"></i>
+              <i style="background:#F1C9B9FF" title="tint 6 &#183; #F1C9B9FF"></i>
+              <i style="background:#F5D7CBFF" title="tint 7 &#183; #F5D7CBFF"></i>
+              <i style="background:#F8E4DCFF" title="tint 8 &#183; #F8E4DCFF"></i>
+              <i style="background:#FCF2EEFF" title="tint 9 &#183; #FCF2EEFF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>Ember</code><span>82</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#F0DC78FF" style="background:#F0DC78FF;color:#16181d">
+              <span class="swatch-name">Photon</span>
+              <span class="swatch-hex">#F0DC78FF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#18160CFF" title="shade 9 &#183; #18160CFF"></i>
+              <i style="background:#302C18FF" title="shade 8 &#183; #302C18FF"></i>
+              <i style="background:#484224FF" title="shade 7 &#183; #484224FF"></i>
+              <i style="background:#605830FF" title="shade 6 &#183; #605830FF"></i>
+              <i style="background:#786E3CFF" title="shade 5 &#183; #786E3CFF"></i>
+              <i style="background:#908448FF" title="shade 4 &#183; #908448FF"></i>
+              <i style="background:#A89A54FF" title="shade 3 &#183; #A89A54FF"></i>
+              <i style="background:#C0B060FF" title="shade 2 &#183; #C0B060FF"></i>
+              <i style="background:#D8C66CFF" title="shade 1 &#183; #D8C66CFF"></i>
+              <i style="background:#F0DC78FF" title="base &#183; #F0DC78FF"></i>
+              <i style="background:#F2E086FF" title="tint 1 &#183; #F2E086FF"></i>
+              <i style="background:#F3E393FF" title="tint 2 &#183; #F3E393FF"></i>
+              <i style="background:#F5E7A1FF" title="tint 3 &#183; #F5E7A1FF"></i>
+              <i style="background:#F6EAAEFF" title="tint 4 &#183; #F6EAAEFF"></i>
+              <i style="background:#F8EEBCFF" title="tint 5 &#183; #F8EEBCFF"></i>
+              <i style="background:#F9F1C9FF" title="tint 6 &#183; #F9F1C9FF"></i>
+              <i style="background:#FBF5D7FF" title="tint 7 &#183; #FBF5D7FF"></i>
+              <i style="background:#FCF8E4FF" title="tint 8 &#183; #FCF8E4FF"></i>
+              <i style="background:#FEFCF2FF" title="tint 9 &#183; #FEFCF2FF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>Photon</code><span>83</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#B48CFAFF" style="background:#B48CFAFF;color:#16181d">
+              <span class="swatch-name">Vortex</span>
+              <span class="swatch-hex">#B48CFAFF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#120E19FF" title="shade 9 &#183; #120E19FF"></i>
+              <i style="background:#241C32FF" title="shade 8 &#183; #241C32FF"></i>
+              <i style="background:#362A4BFF" title="shade 7 &#183; #362A4BFF"></i>
+              <i style="background:#483864FF" title="shade 6 &#183; #483864FF"></i>
+              <i style="background:#5A467DFF" title="shade 5 &#183; #5A467DFF"></i>
+              <i style="background:#6C5496FF" title="shade 4 &#183; #6C5496FF"></i>
+              <i style="background:#7E62AFFF" title="shade 3 &#183; #7E62AFFF"></i>
+              <i style="background:#9070C8FF" title="shade 2 &#183; #9070C8FF"></i>
+              <i style="background:#A27EE1FF" title="shade 1 &#183; #A27EE1FF"></i>
+              <i style="background:#B48CFAFF" title="base &#183; #B48CFAFF"></i>
+              <i style="background:#BC98FBFF" title="tint 1 &#183; #BC98FBFF"></i>
+              <i style="background:#C3A3FBFF" title="tint 2 &#183; #C3A3FBFF"></i>
+              <i style="background:#CBAFFCFF" title="tint 3 &#183; #CBAFFCFF"></i>
+              <i style="background:#D2BAFCFF" title="tint 4 &#183; #D2BAFCFF"></i>
+              <i style="background:#DAC6FDFF" title="tint 5 &#183; #DAC6FDFF"></i>
+              <i style="background:#E1D1FDFF" title="tint 6 &#183; #E1D1FDFF"></i>
+              <i style="background:#E9DDFEFF" title="tint 7 &#183; #E9DDFEFF"></i>
+              <i style="background:#F0E8FEFF" title="tint 8 &#183; #F0E8FEFF"></i>
+              <i style="background:#F8F4FFFF" title="tint 9 &#183; #F8F4FFFF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>Vortex</code><span>84</span></p>
+          </article>
+          <article class="card">
+            <button class="swatch" type="button" data-hex="#B4B4FAFF" style="background:#B4B4FAFF;color:#16181d">
+              <span class="swatch-name">Halo</span>
+              <span class="swatch-hex">#B4B4FAFF</span>
+            </button>
+            <div class="ramp">
+              <i style="background:#000000FF" title="shade 10 &#183; #000000FF"></i>
+              <i style="background:#121219FF" title="shade 9 &#183; #121219FF"></i>
+              <i style="background:#242432FF" title="shade 8 &#183; #242432FF"></i>
+              <i style="background:#36364BFF" title="shade 7 &#183; #36364BFF"></i>
+              <i style="background:#484864FF" title="shade 6 &#183; #484864FF"></i>
+              <i style="background:#5A5A7DFF" title="shade 5 &#183; #5A5A7DFF"></i>
+              <i style="background:#6C6C96FF" title="shade 4 &#183; #6C6C96FF"></i>
+              <i style="background:#7E7EAFFF" title="shade 3 &#183; #7E7EAFFF"></i>
+              <i style="background:#9090C8FF" title="shade 2 &#183; #9090C8FF"></i>
+              <i style="background:#A2A2E1FF" title="shade 1 &#183; #A2A2E1FF"></i>
+              <i style="background:#B4B4FAFF" title="base &#183; #B4B4FAFF"></i>
+              <i style="background:#BCBCFBFF" title="tint 1 &#183; #BCBCFBFF"></i>
+              <i style="background:#C3C3FBFF" title="tint 2 &#183; #C3C3FBFF"></i>
+              <i style="background:#CBCBFCFF" title="tint 3 &#183; #CBCBFCFF"></i>
+              <i style="background:#D2D2FCFF" title="tint 4 &#183; #D2D2FCFF"></i>
+              <i style="background:#DADAFDFF" title="tint 5 &#183; #DADAFDFF"></i>
+              <i style="background:#E1E1FDFF" title="tint 6 &#183; #E1E1FDFF"></i>
+              <i style="background:#E9E9FEFF" title="tint 7 &#183; #E9E9FEFF"></i>
+              <i style="background:#F0F0FEFF" title="tint 8 &#183; #F0F0FEFF"></i>
+              <i style="background:#F8F8FFFF" title="tint 9 &#183; #F8F8FFFF"></i>
+              <i style="background:#FFFFFFFF" title="tint 10 &#183; #FFFFFFFF"></i>
+            </div>
+            <p class="meta"><code>Halo</code><span>85</span></p>
+          </article>
+        </div>
+      </section>
+      <section id="opacity">
+        <h2>Opacity</h2>
+        <p class="note">The fourth channel over a checkerboard, opaque to invisible in ten steps. It applies with or without a tint or a shade.</p>
+        <div class="opacity">
+          <div class="opacity-row">
+            <span class="opacity-name">Iron Fog</span>
+            <div class="checker">
+              <i style="background:#787878FF" title="opacity 255 &#183; #787878FF"></i>
+              <i style="background:#787878E5" title="opacity 229 &#183; #787878E5"></i>
+              <i style="background:#787878CC" title="opacity 204 &#183; #787878CC"></i>
+              <i style="background:#787878B2" title="opacity 178 &#183; #787878B2"></i>
+              <i style="background:#78787899" title="opacity 153 &#183; #78787899"></i>
+              <i style="background:#7878787F" title="opacity 127 &#183; #7878787F"></i>
+              <i style="background:#78787866" title="opacity 102 &#183; #78787866"></i>
+              <i style="background:#7878784C" title="opacity 76 &#183; #7878784C"></i>
+              <i style="background:#78787833" title="opacity 51 &#183; #78787833"></i>
+              <i style="background:#78787819" title="opacity 25 &#183; #78787819"></i>
+              <i style="background:#78787800" title="opacity 0 &#183; #78787800"></i>
+            </div>
+          </div>
+          <div class="opacity-row">
+            <span class="opacity-name">Stellar Red</span>
+            <div class="checker">
+              <i style="background:#B42828FF" title="opacity 255 &#183; #B42828FF"></i>
+              <i style="background:#B42828E5" title="opacity 229 &#183; #B42828E5"></i>
+              <i style="background:#B42828CC" title="opacity 204 &#183; #B42828CC"></i>
+              <i style="background:#B42828B2" title="opacity 178 &#183; #B42828B2"></i>
+              <i style="background:#B4282899" title="opacity 153 &#183; #B4282899"></i>
+              <i style="background:#B428287F" title="opacity 127 &#183; #B428287F"></i>
+              <i style="background:#B4282866" title="opacity 102 &#183; #B4282866"></i>
+              <i style="background:#B428284C" title="opacity 76 &#183; #B428284C"></i>
+              <i style="background:#B4282833" title="opacity 51 &#183; #B4282833"></i>
+              <i style="background:#B4282819" title="opacity 25 &#183; #B4282819"></i>
+              <i style="background:#B4282800" title="opacity 0 &#183; #B4282800"></i>
+            </div>
+          </div>
+          <div class="opacity-row">
+            <span class="opacity-name">Solar Amber</span>
+            <div class="checker">
+              <i style="background:#C86428FF" title="opacity 255 &#183; #C86428FF"></i>
+              <i style="background:#C86428E5" title="opacity 229 &#183; #C86428E5"></i>
+              <i style="background:#C86428CC" title="opacity 204 &#183; #C86428CC"></i>
+              <i style="background:#C86428B2" title="opacity 178 &#183; #C86428B2"></i>
+              <i style="background:#C8642899" title="opacity 153 &#183; #C8642899"></i>
+              <i style="background:#C864287F" title="opacity 127 &#183; #C864287F"></i>
+              <i style="background:#C8642866" title="opacity 102 &#183; #C8642866"></i>
+              <i style="background:#C864284C" title="opacity 76 &#183; #C864284C"></i>
+              <i style="background:#C8642833" title="opacity 51 &#183; #C8642833"></i>
+              <i style="background:#C8642819" title="opacity 25 &#183; #C8642819"></i>
+              <i style="background:#C8642800" title="opacity 0 &#183; #C8642800"></i>
+            </div>
+          </div>
+          <div class="opacity-row">
+            <span class="opacity-name">Eclipse Olive</span>
+            <div class="checker">
+              <i style="background:#64783CFF" title="opacity 255 &#183; #64783CFF"></i>
+              <i style="background:#64783CE5" title="opacity 229 &#183; #64783CE5"></i>
+              <i style="background:#64783CCC" title="opacity 204 &#183; #64783CCC"></i>
+              <i style="background:#64783CB2" title="opacity 178 &#183; #64783CB2"></i>
+              <i style="background:#64783C99" title="opacity 153 &#183; #64783C99"></i>
+              <i style="background:#64783C7F" title="opacity 127 &#183; #64783C7F"></i>
+              <i style="background:#64783C66" title="opacity 102 &#183; #64783C66"></i>
+              <i style="background:#64783C4C" title="opacity 76 &#183; #64783C4C"></i>
+              <i style="background:#64783C33" title="opacity 51 &#183; #64783C33"></i>
+              <i style="background:#64783C19" title="opacity 25 &#183; #64783C19"></i>
+              <i style="background:#64783C00" title="opacity 0 &#183; #64783C00"></i>
+            </div>
+          </div>
+          <div class="opacity-row">
+            <span class="opacity-name">Aurora Green</span>
+            <div class="checker">
+              <i style="background:#287828FF" title="opacity 255 &#183; #287828FF"></i>
+              <i style="background:#287828E5" title="opacity 229 &#183; #287828E5"></i>
+              <i style="background:#287828CC" title="opacity 204 &#183; #287828CC"></i>
+              <i style="background:#287828B2" title="opacity 178 &#183; #287828B2"></i>
+              <i style="background:#28782899" title="opacity 153 &#183; #28782899"></i>
+              <i style="background:#2878287F" title="opacity 127 &#183; #2878287F"></i>
+              <i style="background:#28782866" title="opacity 102 &#183; #28782866"></i>
+              <i style="background:#2878284C" title="opacity 76 &#183; #2878284C"></i>
+              <i style="background:#28782833" title="opacity 51 &#183; #28782833"></i>
+              <i style="background:#28782819" title="opacity 25 &#183; #28782819"></i>
+              <i style="background:#28782800" title="opacity 0 &#183; #28782800"></i>
+            </div>
+          </div>
+          <div class="opacity-row">
+            <span class="opacity-name">Astral Teal</span>
+            <div class="checker">
+              <i style="background:#006E64FF" title="opacity 255 &#183; #006E64FF"></i>
+              <i style="background:#006E64E5" title="opacity 229 &#183; #006E64E5"></i>
+              <i style="background:#006E64CC" title="opacity 204 &#183; #006E64CC"></i>
+              <i style="background:#006E64B2" title="opacity 178 &#183; #006E64B2"></i>
+              <i style="background:#006E6499" title="opacity 153 &#183; #006E6499"></i>
+              <i style="background:#006E647F" title="opacity 127 &#183; #006E647F"></i>
+              <i style="background:#006E6466" title="opacity 102 &#183; #006E6466"></i>
+              <i style="background:#006E644C" title="opacity 76 &#183; #006E644C"></i>
+              <i style="background:#006E6433" title="opacity 51 &#183; #006E6433"></i>
+              <i style="background:#006E6419" title="opacity 25 &#183; #006E6419"></i>
+              <i style="background:#006E6400" title="opacity 0 &#183; #006E6400"></i>
+            </div>
+          </div>
+          <div class="opacity-row">
+            <span class="opacity-name">Quantum Blue</span>
+            <div class="checker">
+              <i style="background:#2850A0FF" title="opacity 255 &#183; #2850A0FF"></i>
+              <i style="background:#2850A0E5" title="opacity 229 &#183; #2850A0E5"></i>
+              <i style="background:#2850A0CC" title="opacity 204 &#183; #2850A0CC"></i>
+              <i style="background:#2850A0B2" title="opacity 178 &#183; #2850A0B2"></i>
+              <i style="background:#2850A099" title="opacity 153 &#183; #2850A099"></i>
+              <i style="background:#2850A07F" title="opacity 127 &#183; #2850A07F"></i>
+              <i style="background:#2850A066" title="opacity 102 &#183; #2850A066"></i>
+              <i style="background:#2850A04C" title="opacity 76 &#183; #2850A04C"></i>
+              <i style="background:#2850A033" title="opacity 51 &#183; #2850A033"></i>
+              <i style="background:#2850A019" title="opacity 25 &#183; #2850A019"></i>
+              <i style="background:#2850A000" title="opacity 0 &#183; #2850A000"></i>
+            </div>
+          </div>
+          <div class="opacity-row">
+            <span class="opacity-name">Nova Purple</span>
+            <div class="checker">
+              <i style="background:#503CB4FF" title="opacity 255 &#183; #503CB4FF"></i>
+              <i style="background:#503CB4E5" title="opacity 229 &#183; #503CB4E5"></i>
+              <i style="background:#503CB4CC" title="opacity 204 &#183; #503CB4CC"></i>
+              <i style="background:#503CB4B2" title="opacity 178 &#183; #503CB4B2"></i>
+              <i style="background:#503CB499" title="opacity 153 &#183; #503CB499"></i>
+              <i style="background:#503CB47F" title="opacity 127 &#183; #503CB47F"></i>
+              <i style="background:#503CB466" title="opacity 102 &#183; #503CB466"></i>
+              <i style="background:#503CB44C" title="opacity 76 &#183; #503CB44C"></i>
+              <i style="background:#503CB433" title="opacity 51 &#183; #503CB433"></i>
+              <i style="background:#503CB419" title="opacity 25 &#183; #503CB419"></i>
+              <i style="background:#503CB400" title="opacity 0 &#183; #503CB400"></i>
+            </div>
+          </div>
+          <div class="opacity-row">
+            <span class="opacity-name">Vortex</span>
+            <div class="checker">
+              <i style="background:#B48CFAFF" title="opacity 255 &#183; #B48CFAFF"></i>
+              <i style="background:#B48CFAE5" title="opacity 229 &#183; #B48CFAE5"></i>
+              <i style="background:#B48CFACC" title="opacity 204 &#183; #B48CFACC"></i>
+              <i style="background:#B48CFAB2" title="opacity 178 &#183; #B48CFAB2"></i>
+              <i style="background:#B48CFA99" title="opacity 153 &#183; #B48CFA99"></i>
+              <i style="background:#B48CFA7F" title="opacity 127 &#183; #B48CFA7F"></i>
+              <i style="background:#B48CFA66" title="opacity 102 &#183; #B48CFA66"></i>
+              <i style="background:#B48CFA4C" title="opacity 76 &#183; #B48CFA4C"></i>
+              <i style="background:#B48CFA33" title="opacity 51 &#183; #B48CFA33"></i>
+              <i style="background:#B48CFA19" title="opacity 25 &#183; #B48CFA19"></i>
+              <i style="background:#B48CFA00" title="opacity 0 &#183; #B48CFA00"></i>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="terminal">
+        <h2>On a terminal</h2>
+        <p class="note">The same colour as a terminal can show it. Truecolor gets the exact channels; the older two get the nearest entry of the 256-colour palette, or the nearest of the sixteen slots &#8212; whose real colours the terminal&#8217;s own theme decides, so the last column is only approximately what you would see. Hover a name for its escape sequence.</p>
+        <div class="terminal">
+          <div class="terminal-head"><span>truecolor</span><span>256 colours</span><span>16 colours</span></div>
+          <div class="terminal-row">
+            <span style="color:rgb(120 120 120)" title="ESC[38;2;120;120;120m">&#9608;&#9608; Iron Fog</span>
+            <span style="color:rgb(118 118 118)" title="ESC[38;5;243m   entry 243">&#9608;&#9608; Iron Fog</span>
+            <span style="color:rgb(128 128 128)" title="ESC[90m   DarkGray">&#9608;&#9608; Iron Fog</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(100 120 140)" title="ESC[38;2;100;120;140m">&#9608;&#9608; Silver Night</span>
+            <span style="color:rgb(95 135 135)" title="ESC[38;5;66m   entry 66">&#9608;&#9608; Silver Night</span>
+            <span style="color:rgb(128 128 128)" title="ESC[90m   DarkGray">&#9608;&#9608; Silver Night</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(140 120 120)" title="ESC[38;2;140;120;120m">&#9608;&#9608; Bronze Dusk</span>
+            <span style="color:rgb(128 128 128)" title="ESC[38;5;244m   entry 244">&#9608;&#9608; Bronze Dusk</span>
+            <span style="color:rgb(128 128 128)" title="ESC[90m   DarkGray">&#9608;&#9608; Bronze Dusk</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(180 40 40)" title="ESC[38;2;180;40;40m">&#9608;&#9608; Stellar Red</span>
+            <span style="color:rgb(175 0 0)" title="ESC[38;5;124m   entry 124">&#9608;&#9608; Stellar Red</span>
+            <span style="color:rgb(255 0 0)" title="ESC[91m   Red">&#9608;&#9608; Stellar Red</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(240 80 120)" title="ESC[38;2;240;80;120m">&#9608;&#9608; Nebula Rose</span>
+            <span style="color:rgb(255 95 135)" title="ESC[38;5;204m   entry 204">&#9608;&#9608; Nebula Rose</span>
+            <span style="color:rgb(255 0 0)" title="ESC[91m   Red">&#9608;&#9608; Nebula Rose</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(240 140 180)" title="ESC[38;2;240;140;180m">&#9608;&#9608; Lunar Pink</span>
+            <span style="color:rgb(255 135 175)" title="ESC[38;5;211m   entry 211">&#9608;&#9608; Lunar Pink</span>
+            <span style="color:rgb(255 0 0)" title="ESC[91m   Red">&#9608;&#9608; Lunar Pink</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(200 100 40)" title="ESC[38;2;200;100;40m">&#9608;&#9608; Solar Amber</span>
+            <span style="color:rgb(215 95 0)" title="ESC[38;5;166m   entry 166">&#9608;&#9608; Solar Amber</span>
+            <span style="color:rgb(255 0 0)" title="ESC[91m   Red">&#9608;&#9608; Solar Amber</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(240 240 80)" title="ESC[38;2;240;240;80m">&#9608;&#9608; Nebula Gold</span>
+            <span style="color:rgb(255 255 95)" title="ESC[38;5;227m   entry 227">&#9608;&#9608; Nebula Gold</span>
+            <span style="color:rgb(255 255 0)" title="ESC[93m   Yellow">&#9608;&#9608; Nebula Gold</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(240 240 160)" title="ESC[38;2;240;240;160m">&#9608;&#9608; Lunar Yellow</span>
+            <span style="color:rgb(255 255 175)" title="ESC[38;5;229m   entry 229">&#9608;&#9608; Lunar Yellow</span>
+            <span style="color:rgb(255 255 0)" title="ESC[93m   Yellow">&#9608;&#9608; Lunar Yellow</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(100 120 60)" title="ESC[38;2;100;120;60m">&#9608;&#9608; Eclipse Olive</span>
+            <span style="color:rgb(95 135 95)" title="ESC[38;5;65m   entry 65">&#9608;&#9608; Eclipse Olive</span>
+            <span style="color:rgb(128 128 0)" title="ESC[33m   DarkYellow">&#9608;&#9608; Eclipse Olive</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(160 180 80)" title="ESC[38;2;160;180;80m">&#9608;&#9608; Nebula Lime</span>
+            <span style="color:rgb(175 175 95)" title="ESC[38;5;143m   entry 143">&#9608;&#9608; Nebula Lime</span>
+            <span style="color:rgb(255 255 0)" title="ESC[93m   Yellow">&#9608;&#9608; Nebula Lime</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(200 220 160)" title="ESC[38;2;200;220;160m">&#9608;&#9608; Lunar Sage</span>
+            <span style="color:rgb(215 215 175)" title="ESC[38;5;187m   entry 187">&#9608;&#9608; Lunar Sage</span>
+            <span style="color:rgb(255 255 0)" title="ESC[93m   Yellow">&#9608;&#9608; Lunar Sage</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(40 120 40)" title="ESC[38;2;40;120;40m">&#9608;&#9608; Aurora Green</span>
+            <span style="color:rgb(0 135 0)" title="ESC[38;5;28m   entry 28">&#9608;&#9608; Aurora Green</span>
+            <span style="color:rgb(0 128 0)" title="ESC[32m   DarkGreen">&#9608;&#9608; Aurora Green</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(100 160 100)" title="ESC[38;2;100;160;100m">&#9608;&#9608; Nebula Mint</span>
+            <span style="color:rgb(95 175 95)" title="ESC[38;5;71m   entry 71">&#9608;&#9608; Nebula Mint</span>
+            <span style="color:rgb(0 255 0)" title="ESC[92m   Green">&#9608;&#9608; Nebula Mint</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(140 180 140)" title="ESC[38;2;140;180;140m">&#9608;&#9608; Lunar Fern</span>
+            <span style="color:rgb(135 175 135)" title="ESC[38;5;108m   entry 108">&#9608;&#9608; Lunar Fern</span>
+            <span style="color:rgb(192 192 192)" title="ESC[37m   Gray">&#9608;&#9608; Lunar Fern</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(0 110 100)" title="ESC[38;2;0;110;100m">&#9608;&#9608; Astral Teal</span>
+            <span style="color:rgb(0 95 95)" title="ESC[38;5;23m   entry 23">&#9608;&#9608; Astral Teal</span>
+            <span style="color:rgb(0 128 128)" title="ESC[36m   DarkCyan">&#9608;&#9608; Astral Teal</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(40 180 180)" title="ESC[38;2;40;180;180m">&#9608;&#9608; Nebula Cyan</span>
+            <span style="color:rgb(0 175 175)" title="ESC[38;5;37m   entry 37">&#9608;&#9608; Nebula Cyan</span>
+            <span style="color:rgb(0 255 255)" title="ESC[96m   Cyan">&#9608;&#9608; Nebula Cyan</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(120 200 200)" title="ESC[38;2;120;200;200m">&#9608;&#9608; Lunar Moss</span>
+            <span style="color:rgb(135 215 215)" title="ESC[38;5;116m   entry 116">&#9608;&#9608; Lunar Moss</span>
+            <span style="color:rgb(0 255 255)" title="ESC[96m   Cyan">&#9608;&#9608; Lunar Moss</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(40 80 160)" title="ESC[38;2;40;80;160m">&#9608;&#9608; Quantum Blue</span>
+            <span style="color:rgb(0 95 175)" title="ESC[38;5;25m   entry 25">&#9608;&#9608; Quantum Blue</span>
+            <span style="color:rgb(0 0 255)" title="ESC[94m   Blue">&#9608;&#9608; Quantum Blue</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(80 140 200)" title="ESC[38;2;80;140;200m">&#9608;&#9608; Nebula Aqua</span>
+            <span style="color:rgb(95 135 215)" title="ESC[38;5;68m   entry 68">&#9608;&#9608; Nebula Aqua</span>
+            <span style="color:rgb(0 0 255)" title="ESC[94m   Blue">&#9608;&#9608; Nebula Aqua</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(160 180 220)" title="ESC[38;2;160;180;220m">&#9608;&#9608; Lunar Azure</span>
+            <span style="color:rgb(175 175 215)" title="ESC[38;5;146m   entry 146">&#9608;&#9608; Lunar Azure</span>
+            <span style="color:rgb(0 0 255)" title="ESC[94m   Blue">&#9608;&#9608; Lunar Azure</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(80 60 180)" title="ESC[38;2;80;60;180m">&#9608;&#9608; Nova Purple</span>
+            <span style="color:rgb(95 95 175)" title="ESC[38;5;61m   entry 61">&#9608;&#9608; Nova Purple</span>
+            <span style="color:rgb(0 0 255)" title="ESC[94m   Blue">&#9608;&#9608; Nova Purple</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(160 100 200)" title="ESC[38;2;160;100;200m">&#9608;&#9608; Nebula Violet</span>
+            <span style="color:rgb(175 95 215)" title="ESC[38;5;134m   entry 134">&#9608;&#9608; Nebula Violet</span>
+            <span style="color:rgb(255 0 255)" title="ESC[95m   Magenta">&#9608;&#9608; Nebula Violet</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(180 160 220)" title="ESC[38;2;180;160;220m">&#9608;&#9608; Lunar Lavender</span>
+            <span style="color:rgb(175 175 215)" title="ESC[38;5;146m   entry 146">&#9608;&#9608; Lunar Lavender</span>
+            <span style="color:rgb(0 0 255)" title="ESC[94m   Blue">&#9608;&#9608; Lunar Lavender</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(80 200 80)" title="ESC[38;2;80;200;80m">&#9608;&#9608; Comet</span>
+            <span style="color:rgb(95 215 95)" title="ESC[38;5;77m   entry 77">&#9608;&#9608; Comet</span>
+            <span style="color:rgb(0 255 0)" title="ESC[92m   Green">&#9608;&#9608; Comet</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(220 80 80)" title="ESC[38;2;220;80;80m">&#9608;&#9608; Flare</span>
+            <span style="color:rgb(215 95 95)" title="ESC[38;5;167m   entry 167">&#9608;&#9608; Flare</span>
+            <span style="color:rgb(255 0 0)" title="ESC[91m   Red">&#9608;&#9608; Flare</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(220 120 80)" title="ESC[38;2;220;120;80m">&#9608;&#9608; Ember</span>
+            <span style="color:rgb(215 135 95)" title="ESC[38;5;173m   entry 173">&#9608;&#9608; Ember</span>
+            <span style="color:rgb(255 0 0)" title="ESC[91m   Red">&#9608;&#9608; Ember</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(240 220 120)" title="ESC[38;2;240;220;120m">&#9608;&#9608; Photon</span>
+            <span style="color:rgb(255 215 135)" title="ESC[38;5;222m   entry 222">&#9608;&#9608; Photon</span>
+            <span style="color:rgb(255 255 0)" title="ESC[93m   Yellow">&#9608;&#9608; Photon</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(180 140 250)" title="ESC[38;2;180;140;250m">&#9608;&#9608; Vortex</span>
+            <span style="color:rgb(175 135 255)" title="ESC[38;5;141m   entry 141">&#9608;&#9608; Vortex</span>
+            <span style="color:rgb(0 0 255)" title="ESC[94m   Blue">&#9608;&#9608; Vortex</span>
+          </div>
+          <div class="terminal-row">
+            <span style="color:rgb(180 180 250)" title="ESC[38;2;180;180;250m">&#9608;&#9608; Halo</span>
+            <span style="color:rgb(175 175 255)" title="ESC[38;5;147m   entry 147">&#9608;&#9608; Halo</span>
+            <span style="color:rgb(0 0 255)" title="ESC[94m   Blue">&#9608;&#9608; Halo</span>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      Every value on this page is generated from the palette, so the page cannot drift from it.
+    </footer>
+    <div class="toast" id="toast">Copied</div>
+    <script>
+      const root = document.documentElement;
+      const toggle = document.getElementById("theme");
+      const toast = document.getElementById("toast");
+
+      const dark = () => root.dataset.theme
+        ? root.dataset.theme === "dark"
+        : matchMedia("(prefers-color-scheme: dark)").matches;
+
+      const label = () => { toggle.textContent = dark() ? "Light" : "Dark"; };
+
+      toggle.addEventListener("click", () => {
+        root.dataset.theme = dark() ? "light" : "dark";
+        try { localStorage.setItem("ne-colors-theme", root.dataset.theme); } catch (error) { /* nothing to remember with */ }
+        label();
+      });
+
+      matchMedia("(prefers-color-scheme: dark)").addEventListener("change", label);
+      label();
+
+      let timer = 0;
+
+      const announce = (text) => {
+        toast.textContent = text;
+        toast.classList.add("shown");
+        clearTimeout(timer);
+        timer = setTimeout(() => toast.classList.remove("shown"), 1200);
+      };
+
+      for (const swatch of document.querySelectorAll(".swatch")) {
+        swatch.addEventListener("click", async () => {
+          const hex = swatch.dataset.hex;
+          try {
+            await navigator.clipboard.writeText(hex);
+            announce(hex + " copied");
+          } catch (error) {
+            announce("Copying is blocked here: " + hex);
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

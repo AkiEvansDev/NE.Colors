@@ -1,15 +1,19 @@
 # Changelog
 
-## 1.0.3
+## 1.1.0
 
-- **A variant can carry an explicit colour** — `ColorVariant.Rgb`, plus `FromRgb`, `FromColor` and
-  `TryParseHex`. A palette name is still what a variant normally carries, and it is what keeps a design
-  coherent; this is for the colour the palette cannot answer — one a person picked, or one that arrived from
-  outside. Set, it wins over the name, and adjustment, factor and opacity apply to it identically, so a picked
-  colour tints and shades like every other.
-- **`WithOpacity` keeps everything else**, including an explicit colour, rather than rebuilding the variant
-  from its name.
-- Nothing changed for a named variant, and nothing was removed.
+- **Colours render to a terminal** — a new `NE.Colors.Terminal` namespace: `ConsoleColorMode`
+  (`NoColor` / `Ansi16` / `Ansi256` / `TrueColor`), `AnsiColor` with `ToAnsiForeground`, `ToAnsiBackground`,
+  `ToConsoleColor`, `ToAnsi256Index` and `Paint`, and the two lookup tables `Ansi16Palette` and
+  `Ansi256Palette` behind them. Which mode applies is the caller's decision; detecting the terminal needs
+  `System.Console` and belongs to the consumer, not to a palette. A terminal has no alpha channel, so
+  `Opacity` is dropped there.
+- **`ToString()` no longer throws.** A variant that does not resolve now describes its parts instead, so a
+  debugger watch and a log line keep working on exactly the value someone is trying to diagnose. Everything
+  that resolves a colour — `ToColor`, `ToHex`, `IsLight`, the terminal layer — still throws as before.
+- **`TryParseHex` reads the four-digit shorthand too** — `#RGBA` alongside `#RGB`, `#RRGGBB` and
+  `#RRGGBBAA`. Accepting three digits and eight but not four was arbitrary.
+- The palette itself is unchanged, and nothing was removed.
 
 ## 1.0.2
 

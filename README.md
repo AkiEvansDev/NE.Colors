@@ -1,7 +1,8 @@
 # NE.Colors
 
 A named colour palette that resolves to RGBA: 30 colours, each adjustable by a tint or a shade in ten steps
-and by an opacity, rendering to `System.Drawing.Color` or to an eight-digit hex string.
+and by an opacity, rendering to `System.Drawing.Color`, to an eight-digit hex string, or to an ANSI escape
+sequence for a terminal.
 
 Targets `netstandard2.1`. No dependencies.
 
@@ -57,11 +58,9 @@ Thirty names in nine families, numbered so a family can grow without renumbering
 
 Each name carries a `[Description]` with its display form (`AstralTeal` → "Astral Teal").
 
-To see them all, run the demo:
-
-```
-dotnet run --project examples/DemoApp.Colors
-```
+To see them all — every colour, its full tint and shade ramp, the opacity range, and what a terminal makes of
+each one — open [`examples/palette.html`](examples/palette.html) in a browser. The page is generated from the
+palette itself, so it cannot drift from it.
 
 ## Adjustments
 
@@ -76,6 +75,51 @@ reaches black. Anything outside that range throws `ArgumentOutOfRangeException`,
 | `ColorAdjustment.Shade` | `channel * (1 - factor / 10)` |
 
 `Opacity` is applied independently of the adjustment, so `WithOpacity` works on an unadjusted colour too.
+
+## A colour the palette has no name for
+
+A palette name is what a variant normally carries, and it is what keeps a design coherent. For the colour the
+palette cannot answer — one a person picked, one that arrived from outside — a variant carries an explicit
+`Rgb` instead. Set, it wins over the name, and adjustment, factor and opacity apply to it identically, so a
+picked colour tints and shades like every other.
+
+```csharp
+ColorVariant picked = ColorVariant.FromRgb(0x2E, 0x7D, 0x32);
+ColorVariant fromDrawing = ColorVariant.FromColor(Color.FromArgb(160, 46, 125, 50));
+
+// #RGB, #RGBA, #RRGGBB and #RRGGBBAA, with or without the hash.
+if (ColorVariant.TryParseHex("#2e7d32", out ColorVariant parsed))
+{
+    var paler = (parsed with { Adjustment = ColorAdjustment.Tint, Factor = 3 }).ToHex();
+}
+```
+
+## On a terminal
+
+`NE.Colors.Terminal` renders the same colours as ANSI escape sequences, downgraded to what the terminal can
+show. Which mode applies is the caller's decision — detecting the terminal is not this package's business.
+
+```csharp
+using NE.Colors;
+using NE.Colors.Terminal;
+
+var teal = new ColorVariant(ColorName.AstralTeal);
+
+teal.ToAnsiForeground();                              // ESC[38;2;0;110;100m
+teal.ToAnsiForeground(ConsoleColorMode.Ansi256);      // ESC[38;5;23m
+teal.ToAnsiBackground(ConsoleColorMode.Ansi16);       // ESC[46m
+teal.ToAnsiForeground(ConsoleColorMode.NoColor);      // ""
+
+Console.WriteLine(AnsiColor.Paint("ready", teal));    // painted and reset
+
+Console.ForegroundColor = teal.ToConsoleColor();      // ConsoleColor.DarkCyan, for a console without ANSI
+```
+
+A terminal has no alpha channel, so `Opacity` is dropped there; a tint or a shade is the way to soften a
+colour on a terminal.
+
+`Ansi16Palette` and `Ansi256Palette` are public in their own right: they map a colour to the nearest slot or
+palette entry and back, which is what a page rendering a preview of terminal output needs.
 
 ## Contributing
 

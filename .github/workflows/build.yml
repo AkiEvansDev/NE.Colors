@@ -1,5 +1,6 @@
 # Runs in the public mirror. Tests live in the private repository and are not mirrored, so this only proves
-# that what users get compiles and is formatted.
+# that what users get compiles and is formatted. Nothing here restores NE.Colors from nuget.org, so unlike
+# NE.Standard's mirrors there is no feed to wait for after a sync.
 name: Build
 
 on:
@@ -8,9 +9,16 @@ on:
     branches:
       - '**'
   pull_request:
+  # Where the owner starts a run by hand.
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+# A push while a run builds replaces it: only the newest run is worth having.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:

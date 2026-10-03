@@ -9,7 +9,7 @@ namespace NE.Colors;
 /// Represents a palette color — named, or an explicit RGB — with optional tint, shade, and opacity
 /// adjustments.
 /// </summary>
-public readonly record struct ColorVariant(ColorName Name, ColorAdjustment Adjustment = ColorAdjustment.None, int Factor = 0, byte Opacity = 255)
+public readonly partial record struct ColorVariant(ColorName Name, ColorAdjustment Adjustment = ColorAdjustment.None, int Factor = 0, byte Opacity = 255)
 {
     /// <summary>
     /// The lowest accepted <see cref="Factor"/>.
@@ -30,10 +30,12 @@ public readonly record struct ColorVariant(ColorName Name, ColorAdjustment Adjus
         { ColorName.StellarRed,     Color.FromArgb(180, 40, 40)   },
         { ColorName.NebulaRose,     Color.FromArgb(240, 80, 120)  },
         { ColorName.LunarPink,      Color.FromArgb(240, 140, 180) },
+        { ColorName.PulsarMagenta,  Color.FromArgb(200, 60, 160)  },
 
         { ColorName.SolarAmber,     Color.FromArgb(200, 100, 40)  },
-        { ColorName.NebulaGold,     Color.FromArgb(240, 240, 80)  },
+        { ColorName.NebulaLemon,    Color.FromArgb(240, 240, 80)  },
         { ColorName.LunarYellow,    Color.FromArgb(240, 240, 160) },
+        { ColorName.SolarGold,      Color.FromArgb(230, 180, 30)  },
 
         { ColorName.EclipseOlive,   Color.FromArgb(100, 120, 60)  },
         { ColorName.NebulaLime,     Color.FromArgb(160, 180, 80)  },
@@ -139,17 +141,23 @@ public readonly record struct ColorVariant(ColorName Name, ColorAdjustment Adjus
         return true;
     }
 
+    // AllowHexSpecifier alone: HexNumber also admits surrounding whitespace, which let "# 1 2 3" read as #010203.
     private static bool TryParseByte(ReadOnlySpan<char> digits, out byte value)
-        => byte.TryParse(digits, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out value);
+        => byte.TryParse(digits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out value);
 
     /// <summary>
-    /// Determines whether the resolved color is visually light.
+    /// Determines whether the resolved color is light: black text on it has more contrast than white. Opacity is
+    /// ignored.
     /// </summary>
     public bool IsLight()
     {
         Color color = ToColor();
-        var brightness = (color.R * 0.299d) + (color.G * 0.587d) + (color.B * 0.114d);
-        return brightness > 128d;
+        var luminance = Srgb.RelativeLuminance(color.R, color.G, color.B);
+
+        // The WCAG contrast against black, (L + 0.05) / 0.05, beats the one against white, 1.05 / (L + 0.05).
+        // The YIQ brightness this replaced disagreed on 26 palette steps, NebulaCyan Shade 1 among them: 3.1:1
+        // with white ink, 6.8:1 with black.
+        return (luminance + 0.05d) * (luminance + 0.05d) > 1.05d * 0.05d;
     }
 
     /// <summary>
@@ -219,7 +227,7 @@ public readonly record struct ColorVariant(ColorName Name, ColorAdjustment Adjus
     }
 
     /// <summary>
-    /// Validates the color name and adjustment factor.
+    /// Validates the color name, the adjustment and its factor.
     /// </summary>
     public void Validate()
     {
@@ -241,6 +249,11 @@ public readonly record struct ColorVariant(ColorName Name, ColorAdjustment Adjus
         if (Rgb is null && !Colors.ContainsKey(Name))
         {
             return new ArgumentOutOfRangeException(nameof(Name), Name, "Unknown palette color.");
+        }
+
+        if (Adjustment is not (ColorAdjustment.None or ColorAdjustment.Shade or ColorAdjustment.Tint))
+        {
+            return new ArgumentOutOfRangeException(nameof(Adjustment), Adjustment, "Unknown color adjustment.");
         }
 
         if (Factor is < MinFactor or > MaxFactor)

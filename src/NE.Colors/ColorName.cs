@@ -28,16 +28,22 @@ public enum ColorName
     [Description("Lunar Pink")]
     LunarPink = 12,
 
+    [Description("Pulsar Magenta")]
+    PulsarMagenta = 13,
+
 
     // Orange / Yellow
     [Description("Solar Amber")]
     SolarAmber = 20,
 
-    [Description("Nebula Gold")]
-    NebulaGold = 21,
+    [Description("Nebula Lemon")]
+    NebulaLemon = 21,
 
     [Description("Lunar Yellow")]
     LunarYellow = 22,
+
+    [Description("Solar Gold")]
+    SolarGold = 23,
 
 
     // Olive / Lime

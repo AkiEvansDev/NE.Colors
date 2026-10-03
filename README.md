@@ -1,8 +1,8 @@
 # NE.Colors
 
-A named colour palette that resolves to RGBA: 30 colours, each adjustable by a tint or a shade in ten steps
+A named colour palette that resolves to RGBA: 32 colours, each adjustable by a tint or a shade in ten steps
 and by an opacity, rendering to `System.Drawing.Color`, to an eight-digit hex string, or to an ANSI escape
-sequence for a terminal.
+sequence for a terminal — and the way back, from any colour to the palette step nearest to it.
 
 Targets `netstandard2.1`. No dependencies.
 
@@ -24,7 +24,7 @@ var teal = new ColorVariant(ColorName.AstralTeal);
 
 Color color = teal.ToColor();          // 0, 110, 100, alpha 255
 var hex = teal.ToHex();                // "#006E64FF"
-var light = teal.IsLight();            // false
+var light = teal.IsLight();            // false: white text reads better on it
 
 // A tint moves towards white, a shade towards black, in ten steps.
 var pale = new ColorVariant(ColorName.AstralTeal, ColorAdjustment.Tint, 8);
@@ -42,13 +42,13 @@ var selected = teal with { Adjustment = ColorAdjustment.Tint, Factor = 5, Opacit
 
 ## The palette
 
-Thirty names in nine families, numbered so a family can grow without renumbering the rest.
+Thirty-two names in nine families, numbered so a family can grow without renumbering the rest.
 
 | Family | Names |
 |---|---|
 | Neutral | `IronFog` `SilverNight` `BronzeDusk` |
-| Red / Pink | `StellarRed` `NebulaRose` `LunarPink` |
-| Orange / Yellow | `SolarAmber` `NebulaGold` `LunarYellow` |
+| Red / Pink | `StellarRed` `NebulaRose` `LunarPink` `PulsarMagenta` |
+| Orange / Yellow | `SolarAmber` `NebulaLemon` `LunarYellow` `SolarGold` |
 | Olive / Lime | `EclipseOlive` `NebulaLime` `LunarSage` |
 | Green | `AuroraGreen` `NebulaMint` `LunarFern` |
 | Teal / Cyan | `AstralTeal` `NebulaCyan` `LunarMoss` |
@@ -56,7 +56,8 @@ Thirty names in nine families, numbered so a family can grow without renumbering
 | Purple | `NovaPurple` `NebulaViolet` `LunarLavender` |
 | Accent | `Comet` `Flare` `Ember` `Photon` `Vortex` `Halo` |
 
-Each name carries a `[Description]` with its display form (`AstralTeal` → "Astral Teal").
+Each name carries a `[Description]` with its display form (`AstralTeal` → "Astral Teal"). The number of a
+name never changes, so a colour stored as its number reads back the same in every later version.
 
 To see them all — every colour, its full tint and shade ramp, the opacity range, and what a terminal makes of
 each one — open [`examples/palette.html`](examples/palette.html) in a browser. The page is generated from the
@@ -76,6 +77,8 @@ reaches black. Anything outside that range throws `ArgumentOutOfRangeException`,
 
 `Opacity` is applied independently of the adjustment, so `WithOpacity` works on an unadjusted colour too.
 
+`IsLight()` is true when black text on the colour has more contrast than white, by the WCAG formula.
+
 ## A colour the palette has no name for
 
 A palette name is what a variant normally carries, and it is what keeps a design coherent. For the colour the
@@ -91,6 +94,23 @@ ColorVariant fromDrawing = ColorVariant.FromColor(Color.FromArgb(160, 46, 125, 5
 if (ColorVariant.TryParseHex("#2e7d32", out ColorVariant parsed))
 {
     var paler = (parsed with { Adjustment = ColorAdjustment.Tint, Factor = 3 }).ToHex();
+}
+```
+
+## The nearest palette colour
+
+`Nearest` goes the other way: from any colour to the name, adjustment and factor that look closest to it. The
+distance is measured in OKLab, where equal steps look equal, rather than in sRGB, where they do not. Opacity is
+carried over, not matched.
+
+```csharp
+ColorVariant gold = ColorVariant.Nearest(Color.FromArgb(161, 126, 21));   // SolarGold, Shade, 3
+ColorVariant green = ColorVariant.Nearest(0x2E, 0x7D, 0x32);              // Comet, Shade, 4
+
+// From a picked or parsed colour back to a name.
+if (ColorVariant.TryParseHex("#e6b41e", out ColorVariant picked))
+{
+    ColorVariant named = picked.ToNearestNamed();                         // SolarGold
 }
 ```
 
